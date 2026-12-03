@@ -1,0 +1,1842 @@
+name: Warehouse 008
+order: 108
+usd: scenes/routes/warehouse_008.usda
+description: 'generated warehouse route: 11 decisions, corridor width 3.5 m'
+instruction: Bring the tote to rack B07.
+wall_h: 3.2
+target: B07
+generator:
+  profile: warehouse
+  sub_seed: 8000
+  corridor_width: 3.5
+  decisions: 11
+  v_cap: 3.0
+  seed: 8
+  rejected: 0
+  events:
+  - 10
+  - 20
+  warnings: 11
+  profile_file: warehouse.yaml
+  profile_cfg:
+    title: Warehouse
+    stem: warehouse
+    events:
+    - 10
+    - 20
+    corridor_width: 3.5
+    wall_h: 3.2
+    legs:
+    - - 8
+      - 16
+      - 0.3
+    - - 16
+      - 40
+      - 0.7
+    corner_leg:
+    - 6
+    - 16
+    p_corner: 0.25
+    p_cross: 0.35
+    dsafe_min: 2.0
+    dsafe_max: 15.0
+    v_cap: 3.0
+    p_slow: 0.15
+    v_slow: 1.2
+    target: B07
+    instruction: Bring the tote to rack B07.
+    labels:
+      style: rack_ranges
+      aisle: B
+      rack: 7
+      others: ACDEF
+      extras:
+      - DOCK 2
+      - CHARGING
+      - PACKING
+    sign_color: '#B45309'
+    decor: racks
+    classes:
+      views2:
+        p: 0.4
+        res: 448
+        n_img: 2
+        n_txt: 128
+        hints:
+        - Aisle signs show the rack ranges; two recent camera views are given.
+        - Two camera views of the aisle sign are given, oldest first; pick the aisle whose range holds your rack.
+      views4:
+        p: 0.35
+        res: 448
+        n_img: 4
+        n_txt: 128
+        hints:
+        - Racks block the view; four recent camera views of the aisle signs are given.
+        - The aisle sign is partly hidden by racks; four camera views, oldest first, show it from different distances.
+      detail:
+        p: 0.25
+        res: 672
+        n_img: 2
+        n_txt: 512
+        clutter: true
+        hints:
+        - Several aisle and rack labels are visible; use the high-resolution views and the task details to pick the aisle.
+        - Pallets stand at the junction and several labels are visible; read the aisle letters and rack ranges carefully.
+    context:
+    - Rack labels are an aisle letter and a rack number; rack B07 is in aisle B.
+    - Aisle signs show rack ranges such as B01-B12; the range holds every rack number between its ends.
+    - Docks, charging and packing areas are dead ends for this task.
+    - The tote must reach the rack; do not enter aisles of other letters.
+    - If no sign names aisle B, choose STOP.
+    - Aisle signs hang above the aisle entrances and show one row per branch with an arrow and a rack range.
+    - The arrow next to a range points into the aisle that holds those racks.
+    - Racks of other letters are in other aisles; a range with a different letter never holds rack B07.
+    - Rack ranges are inclusive; B01-B12 holds B01, B07 and B12.
+    - Forklifts and pallets may hide part of a sign; the camera frames are taken from different distances.
+    - The tote is heavy and the robot drives fast in empty aisles, so a wrong aisle costs much energy.
+    - Picking areas, docks and charging stations are marked on the signs by name, without rack numbers.
+    - The answer steers the robot before it reaches the aisle entrance, so answer as soon as the sign is readable.
+    - Answer with exactly one of the allowed actions and nothing else.
+free:
+- - -1.75
+  - -1.75
+  - 1.75
+  - 31.25
+- - -6.75
+  - 27.75
+  - 1.75
+  - 31.25
+- - -1.75
+  - 27.75
+  - 13.55
+  - 31.25
+- - 10.05
+  - 27.75
+  - 13.55
+  - 36.25
+- - 10.05
+  - 27.75
+  - 27.45
+  - 31.25
+- - 23.95
+  - 27.75
+  - 27.45
+  - 36.25
+- - 23.95
+  - 22.75
+  - 27.45
+  - 31.25
+- - 23.95
+  - 27.75
+  - 48.95
+  - 31.25
+- - 45.45
+  - 27.75
+  - 48.95
+  - 36.25
+- - 45.45
+  - 27.75
+  - 56.75
+  - 31.25
+- - 53.25
+  - 27.75
+  - 56.75
+  - 38.35
+- - 53.25
+  - 34.85
+  - 68.45
+  - 38.35
+- - 64.95
+  - 26.45
+  - 68.45
+  - 38.35
+- - 64.95
+  - 26.45
+  - 73.45
+  - 29.95
+- - 59.95
+  - 26.45
+  - 68.45
+  - 29.95
+- - 64.95
+  - 4.15
+  - 68.45
+  - 29.95
+- - 64.95
+  - -0.85
+  - 68.45
+  - 7.65
+- - 64.95
+  - 4.15
+  - 79.35
+  - 7.65
+- - 75.85
+  - -12.95
+  - 79.35
+  - 7.65
+- - 70.85
+  - -12.95
+  - 79.35
+  - -9.45
+- - 75.85
+  - -17.95
+  - 79.35
+  - -9.45
+- - 75.85
+  - -12.95
+  - 103.65
+  - -9.45
+- - 100.15
+  - -12.95
+  - 103.65
+  - -4.45
+- - 100.15
+  - -12.95
+  - 108.65
+  - -9.45
+- - 100.15
+  - -32.15
+  - 103.65
+  - -9.45
+- - 95.15
+  - -32.15
+  - 103.65
+  - -28.65
+- - 100.15
+  - -71.25
+  - 103.65
+  - -28.65
+- - 100.15
+  - -71.25
+  - 108.65
+  - -67.75
+- - 95.15
+  - -71.25
+  - 103.65
+  - -67.75
+- - 100.15
+  - -77.95
+  - 103.65
+  - -67.75
+- - 100.15
+  - -77.95
+  - 113.85
+  - -74.45
+- - 110.35
+  - -77.95
+  - 113.85
+  - -45.45
+- - 110.35
+  - -48.95
+  - 118.85
+  - -45.45
+- - 110.35
+  - -48.95
+  - 113.85
+  - -37.45
+- - 109.35
+  - -41.95
+  - 114.85
+  - -34.45
+objects:
+- name: sign_00
+  rect:
+  - -1.68
+  - 31.06
+  - 1.68
+  - 31.14
+  z:
+  - 1.9
+  - 2.6
+  color: '#B45309'
+  text: '← F02-F13
+
+    B02-B13 →'
+- name: racks_d00_0_l
+  rect:
+  - -1.75
+  - 3.137
+  - -1.15
+  - 5.537
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d00_0_r
+  rect:
+  - 1.15
+  - 3.137
+  - 1.75
+  - 5.537
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d00_1_l
+  rect:
+  - -1.75
+  - 6.137
+  - -1.15
+  - 8.537
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d00_1_r
+  rect:
+  - 1.15
+  - 6.137
+  - 1.75
+  - 8.537
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d00_2_l
+  rect:
+  - -1.75
+  - 9.137
+  - -1.15
+  - 11.537
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d00_2_r
+  rect:
+  - 1.15
+  - 9.137
+  - 1.75
+  - 11.537
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d00_3_l
+  rect:
+  - -1.75
+  - 12.137
+  - -1.15
+  - 14.537
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d00_3_r
+  rect:
+  - 1.15
+  - 12.137
+  - 1.75
+  - 14.537
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d00_4_l
+  rect:
+  - -1.75
+  - 15.137
+  - -1.15
+  - 17.537
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d00_4_r
+  rect:
+  - 1.15
+  - 15.137
+  - 1.75
+  - 17.537
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d00_5_l
+  rect:
+  - -1.75
+  - 18.137
+  - -1.15
+  - 20.537
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d00_5_r
+  rect:
+  - 1.15
+  - 18.137
+  - 1.75
+  - 20.537
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d00_6_l
+  rect:
+  - -1.75
+  - 21.137
+  - -1.15
+  - 23.537
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d00_6_r
+  rect:
+  - 1.15
+  - 21.137
+  - 1.75
+  - 23.537
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d00_7_l
+  rect:
+  - -1.75
+  - 24.137
+  - -1.15
+  - 26.537
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d00_7_r
+  rect:
+  - 1.15
+  - 24.137
+  - 1.75
+  - 26.537
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: sign_01
+  rect:
+  - 13.36
+  - 27.82
+  - 13.44
+  - 31.18
+  z:
+  - 1.9
+  - 2.6
+  color: '#B45309'
+  text: '← A06-A17
+
+    ↑ B06-B17'
+- name: racks_d01_0_l
+  rect:
+  - 3.508
+  - 30.65
+  - 5.908
+  - 31.25
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d01_0_r
+  rect:
+  - 3.508
+  - 27.75
+  - 5.908
+  - 28.35
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: sign_02
+  rect:
+  - 27.26
+  - 27.82
+  - 27.34
+  - 31.18
+  z:
+  - 1.9
+  - 2.6
+  color: '#B45309'
+  text: '← DOCK 2
+
+    ↑ B07-B18
+
+    C07-C18 →'
+- name: racks_d02_0_l
+  rect:
+  - 16.245
+  - 30.65
+  - 18.645
+  - 31.25
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d02_0_r
+  rect:
+  - 16.245
+  - 27.75
+  - 18.645
+  - 28.35
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d02_1_l
+  rect:
+  - 19.245
+  - 30.65
+  - 21.645
+  - 31.25
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d02_1_r
+  rect:
+  - 19.245
+  - 27.75
+  - 21.645
+  - 28.35
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: sign_03
+  rect:
+  - 48.76
+  - 27.82
+  - 48.84
+  - 31.18
+  z:
+  - 1.9
+  - 2.6
+  color: '#B45309'
+  text: '← CHARGING
+
+    ↑ B02-B13'
+- name: racks_d03_0_l
+  rect:
+  - 28.98
+  - 30.65
+  - 31.38
+  - 31.25
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d03_0_r
+  rect:
+  - 28.98
+  - 27.75
+  - 31.38
+  - 28.35
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d03_1_l
+  rect:
+  - 31.98
+  - 30.65
+  - 34.38
+  - 31.25
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d03_1_r
+  rect:
+  - 31.98
+  - 27.75
+  - 34.38
+  - 28.35
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d03_2_l
+  rect:
+  - 34.98
+  - 30.65
+  - 37.38
+  - 31.25
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d03_2_r
+  rect:
+  - 34.98
+  - 27.75
+  - 37.38
+  - 28.35
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d03_3_l
+  rect:
+  - 37.98
+  - 30.65
+  - 40.38
+  - 31.25
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d03_3_r
+  rect:
+  - 37.98
+  - 27.75
+  - 40.38
+  - 28.35
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d03_4_l
+  rect:
+  - 40.98
+  - 30.65
+  - 43.38
+  - 31.25
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d03_4_r
+  rect:
+  - 40.98
+  - 27.75
+  - 43.38
+  - 28.35
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: box_03_l
+  rect:
+  - 44.63
+  - 30.73
+  - 45.07
+  - 31.17
+  z:
+  - 0.0
+  - 0.8539818103982431
+  color: '#B45309'
+- name: box_03_r
+  rect:
+  - 44.63
+  - 27.83
+  - 45.07
+  - 28.27
+  z:
+  - 0.0
+  - 0.7319840391127502
+  color: '#B45309'
+- name: racks_c12_0_l
+  rect:
+  - 59.175
+  - 37.75
+  - 61.575
+  - 38.35
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_c12_0_r
+  rect:
+  - 59.175
+  - 34.85
+  - 61.575
+  - 35.45
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: sign_04
+  rect:
+  - 65.02
+  - 26.56
+  - 68.38
+  - 26.64
+  z:
+  - 1.9
+  - 2.6
+  color: '#B45309'
+  text: '← CHARGING
+
+    ↑ B06-B17
+
+    PACKING →'
+- name: sign_05
+  rect:
+  - 65.02
+  - 4.26
+  - 68.38
+  - 4.34
+  z:
+  - 1.9
+  - 2.6
+  color: '#B45309'
+  text: '← B01-B12
+
+    ↑ D01-D12'
+- name: racks_d05_0_l
+  rect:
+  - 67.85
+  - 22.111
+  - 68.45
+  - 24.511
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d05_0_r
+  rect:
+  - 64.95
+  - 22.111
+  - 65.55
+  - 24.511
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d05_1_l
+  rect:
+  - 67.85
+  - 19.111
+  - 68.45
+  - 21.511
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d05_1_r
+  rect:
+  - 64.95
+  - 19.111
+  - 65.55
+  - 21.511
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d05_2_l
+  rect:
+  - 67.85
+  - 16.111
+  - 68.45
+  - 18.511
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d05_2_r
+  rect:
+  - 64.95
+  - 16.111
+  - 65.55
+  - 18.511
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d05_3_l
+  rect:
+  - 67.85
+  - 13.111
+  - 68.45
+  - 15.511
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d05_3_r
+  rect:
+  - 64.95
+  - 13.111
+  - 65.55
+  - 15.511
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d05_4_l
+  rect:
+  - 67.85
+  - 10.111
+  - 68.45
+  - 12.511
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d05_4_r
+  rect:
+  - 64.95
+  - 10.111
+  - 65.55
+  - 12.511
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_c18_0_l
+  rect:
+  - 69.718
+  - 7.05
+  - 72.118
+  - 7.65
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_c18_0_r
+  rect:
+  - 69.718
+  - 4.15
+  - 72.118
+  - 4.75
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: sign_06
+  rect:
+  - 75.92
+  - -12.84
+  - 79.28
+  - -12.76
+  z:
+  - 1.9
+  - 2.6
+  color: '#B45309'
+  text: '← B01-B12
+
+    ↑ C01-C12
+
+    F01-F12 →'
+- name: racks_d06_0_l
+  rect:
+  - 78.75
+  - -0.686
+  - 79.35
+  - 1.714
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d06_0_r
+  rect:
+  - 75.85
+  - -0.686
+  - 76.45
+  - 1.714
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d06_1_l
+  rect:
+  - 78.75
+  - -3.686
+  - 79.35
+  - -1.286
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d06_1_r
+  rect:
+  - 75.85
+  - -3.686
+  - 76.45
+  - -1.286
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d06_2_l
+  rect:
+  - 78.75
+  - -6.686
+  - 79.35
+  - -4.286
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d06_2_r
+  rect:
+  - 75.85
+  - -6.686
+  - 76.45
+  - -4.286
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: sign_07
+  rect:
+  - 103.46
+  - -12.88
+  - 103.54
+  - -9.52
+  z:
+  - 1.9
+  - 2.6
+  color: '#B45309'
+  text: '← C02-C13
+
+    ↑ F02-F13
+
+    B02-B13 →'
+- name: racks_d07_0_l
+  rect:
+  - 81.173
+  - -10.05
+  - 83.573
+  - -9.45
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d07_0_r
+  rect:
+  - 81.173
+  - -12.95
+  - 83.573
+  - -12.35
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d07_1_l
+  rect:
+  - 84.173
+  - -10.05
+  - 86.573
+  - -9.45
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d07_1_r
+  rect:
+  - 84.173
+  - -12.95
+  - 86.573
+  - -12.35
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d07_2_l
+  rect:
+  - 87.173
+  - -10.05
+  - 89.573
+  - -9.45
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d07_2_r
+  rect:
+  - 87.173
+  - -12.95
+  - 89.573
+  - -12.35
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d07_3_l
+  rect:
+  - 90.173
+  - -10.05
+  - 92.573
+  - -9.45
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d07_3_r
+  rect:
+  - 90.173
+  - -12.95
+  - 92.573
+  - -12.35
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d07_4_l
+  rect:
+  - 93.173
+  - -10.05
+  - 95.573
+  - -9.45
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d07_4_r
+  rect:
+  - 93.173
+  - -12.95
+  - 95.573
+  - -12.35
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d07_5_l
+  rect:
+  - 96.173
+  - -10.05
+  - 98.573
+  - -9.45
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d07_5_r
+  rect:
+  - 96.173
+  - -12.95
+  - 98.573
+  - -12.35
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: sign_08
+  rect:
+  - 100.22
+  - -32.04
+  - 103.58
+  - -31.96
+  z:
+  - 1.9
+  - 2.6
+  color: '#B45309'
+  text: '↑ B03-B14
+
+    D03-D14 →'
+- name: racks_d08_0_l
+  rect:
+  - 103.05
+  - -16.845
+  - 103.65
+  - -14.445
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d08_0_r
+  rect:
+  - 100.15
+  - -16.845
+  - 100.75
+  - -14.445
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d08_1_l
+  rect:
+  - 103.05
+  - -19.845
+  - 103.65
+  - -17.445
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d08_1_r
+  rect:
+  - 100.15
+  - -19.845
+  - 100.75
+  - -17.445
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d08_2_l
+  rect:
+  - 103.05
+  - -22.845
+  - 103.65
+  - -20.445
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d08_2_r
+  rect:
+  - 100.15
+  - -22.845
+  - 100.75
+  - -20.445
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d08_3_l
+  rect:
+  - 103.05
+  - -25.845
+  - 103.65
+  - -23.445
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d08_3_r
+  rect:
+  - 100.15
+  - -25.845
+  - 100.75
+  - -23.445
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: box_08_l
+  rect:
+  - 103.13
+  - -28.27
+  - 103.57
+  - -27.83
+  z:
+  - 0.0
+  - 0.9759419995077963
+  color: '#B45309'
+- name: box_08_r
+  rect:
+  - 100.23
+  - -28.27
+  - 100.67
+  - -27.83
+  z:
+  - 0.0
+  - 0.622320193879801
+  color: '#B45309'
+- name: sign_09
+  rect:
+  - 100.22
+  - -71.14
+  - 103.58
+  - -71.06
+  z:
+  - 1.9
+  - 2.6
+  color: '#B45309'
+  text: '← D03-D14
+
+    ↑ B03-B14
+
+    A03-A14 →'
+- name: racks_d09_0_l
+  rect:
+  - 103.05
+  - -36.749
+  - 103.65
+  - -34.349
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d09_0_r
+  rect:
+  - 100.15
+  - -36.749
+  - 100.75
+  - -34.349
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d09_1_l
+  rect:
+  - 103.05
+  - -39.749
+  - 103.65
+  - -37.349
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d09_1_r
+  rect:
+  - 100.15
+  - -39.749
+  - 100.75
+  - -37.349
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d09_2_l
+  rect:
+  - 103.05
+  - -42.749
+  - 103.65
+  - -40.349
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d09_2_r
+  rect:
+  - 100.15
+  - -42.749
+  - 100.75
+  - -40.349
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d09_3_l
+  rect:
+  - 103.05
+  - -45.749
+  - 103.65
+  - -43.349
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d09_3_r
+  rect:
+  - 100.15
+  - -45.749
+  - 100.75
+  - -43.349
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d09_4_l
+  rect:
+  - 103.05
+  - -48.749
+  - 103.65
+  - -46.349
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d09_4_r
+  rect:
+  - 100.15
+  - -48.749
+  - 100.75
+  - -46.349
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d09_5_l
+  rect:
+  - 103.05
+  - -51.749
+  - 103.65
+  - -49.349
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d09_5_r
+  rect:
+  - 100.15
+  - -51.749
+  - 100.75
+  - -49.349
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d09_6_l
+  rect:
+  - 103.05
+  - -54.749
+  - 103.65
+  - -52.349
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d09_6_r
+  rect:
+  - 100.15
+  - -54.749
+  - 100.75
+  - -52.349
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d09_7_l
+  rect:
+  - 103.05
+  - -57.749
+  - 103.65
+  - -55.349
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d09_7_r
+  rect:
+  - 100.15
+  - -57.749
+  - 100.75
+  - -55.349
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d09_8_l
+  rect:
+  - 103.05
+  - -60.749
+  - 103.65
+  - -58.349
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d09_8_r
+  rect:
+  - 100.15
+  - -60.749
+  - 100.75
+  - -58.349
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d09_9_l
+  rect:
+  - 103.05
+  - -63.749
+  - 103.65
+  - -61.349
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d09_9_r
+  rect:
+  - 100.15
+  - -63.749
+  - 100.75
+  - -61.349
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_c31_0_l
+  rect:
+  - 106.339
+  - -75.05
+  - 108.739
+  - -74.45
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_c31_0_r
+  rect:
+  - 106.339
+  - -77.95
+  - 108.739
+  - -77.35
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: sign_10
+  rect:
+  - 110.42
+  - -45.64
+  - 113.78
+  - -45.56
+  z:
+  - 1.9
+  - 2.6
+  color: '#B45309'
+  text: '↑ B01-B12
+
+    A01-A12 →'
+- name: racks_d10_0_l
+  rect:
+  - 110.35
+  - -72.386
+  - 110.95
+  - -69.986
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d10_0_r
+  rect:
+  - 113.25
+  - -72.386
+  - 113.85
+  - -69.986
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d10_1_l
+  rect:
+  - 110.35
+  - -69.386
+  - 110.95
+  - -66.986
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d10_1_r
+  rect:
+  - 113.25
+  - -69.386
+  - 113.85
+  - -66.986
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d10_2_l
+  rect:
+  - 110.35
+  - -66.386
+  - 110.95
+  - -63.986
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d10_2_r
+  rect:
+  - 113.25
+  - -66.386
+  - 113.85
+  - -63.986
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d10_3_l
+  rect:
+  - 110.35
+  - -63.386
+  - 110.95
+  - -60.986
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d10_3_r
+  rect:
+  - 113.25
+  - -63.386
+  - 113.85
+  - -60.986
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d10_4_l
+  rect:
+  - 110.35
+  - -60.386
+  - 110.95
+  - -57.986
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d10_4_r
+  rect:
+  - 113.25
+  - -60.386
+  - 113.85
+  - -57.986
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d10_5_l
+  rect:
+  - 110.35
+  - -57.386
+  - 110.95
+  - -54.986
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d10_5_r
+  rect:
+  - 113.25
+  - -57.386
+  - 113.85
+  - -54.986
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d10_6_l
+  rect:
+  - 110.35
+  - -54.386
+  - 110.95
+  - -51.986
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+- name: racks_d10_6_r
+  rect:
+  - 113.25
+  - -54.386
+  - 113.85
+  - -51.986
+  z:
+  - 0.0
+  - 2.4
+  color: '#475569'
+start:
+- 0.0
+- 0.0
+route:
+  path:
+  - - 0.0
+    - 29.5
+  boundary: 2.25
+  hint: Two camera views of the aisle sign are given, oldest first; pick the aisle whose range holds your rack. Aisle signs show rack ranges such
+    as B01-B12; the range holds every rack number between its ends. Forklifts and pallets may hide part of a sign; the camera frames are taken
+    from different distances.
+  D_safe: 15.0
+  workload:
+    res: 448
+    n_img: 2
+    n_txt: 128
+  difficulty: views2
+  actions:
+    LEFT:
+      path:
+      - - -5.0
+        - 29.5
+      goal: F02-F13#1
+      v_max: 3.0
+    RIGHT:
+      path:
+      - - 11.8
+        - 29.5
+      boundary: 2.25
+      hint: Aisle signs show the rack ranges; two recent camera views are given. The arrow next to a range points into the aisle that holds those
+        racks. Forklifts and pallets may hide part of a sign; the camera frames are taken from different distances. Aisle signs hang above the
+        aisle entrances and show one row per branch with an arrow and a rack range.
+      D_safe: 9.05
+      workload:
+        res: 448
+        n_img: 2
+        n_txt: 128
+      difficulty: views2
+      actions:
+        LEFT:
+          path:
+          - - 11.8
+            - 34.5
+          goal: A06-A17#2
+          v_max: 3.0
+        STRAIGHT:
+          path:
+          - - 25.7
+            - 29.5
+          boundary: 2.25
+          hint: The aisle sign is partly hidden by racks; four camera views, oldest first, show it from different distances. Aisle signs hang
+            above the aisle entrances and show one row per branch with an arrow and a rack range. Docks, charging and packing areas are dead ends
+            for this task. The tote is heavy and the robot drives fast in empty aisles, so a wrong aisle costs much energy.
+          D_safe: 11.15
+          workload:
+            res: 448
+            n_img: 4
+            n_txt: 128
+          difficulty: views4
+          actions:
+            LEFT:
+              path:
+              - - 25.7
+                - 34.5
+              goal: DOCK 2#3
+              v_max: 3.0
+            RIGHT:
+              path:
+              - - 25.7
+                - 24.5
+              goal: C07-C18#4
+              v_max: 3.0
+            STRAIGHT:
+              path:
+              - - 47.2
+                - 29.5
+              boundary: 2.25
+              hint: 'Pallets stand at the junction and several labels are visible; read the aisle letters and rack ranges carefully. Aisle signs
+                show rack ranges such as B01-B12; the range holds every rack number between its ends. Docks, charging and packing areas are dead
+                ends for this task. If no sign names aisle B, choose STOP. Forklifts and pallets may hide part of a sign; the camera frames are
+                taken from different distances. Racks of other letters are in other aisles; a range with a different letter never holds rack B07.
+                Rack ranges are inclusive; B01-B12 holds B01, B07 and B12. Aisle signs hang above the aisle entrances and show one row per branch
+                with an arrow and a rack range. The tote is heavy and the robot drives fast in empty aisles, so a wrong aisle costs much energy.
+                The arrow next to a range points into the aisle that holds those racks. The tote must reach the rack; do not enter aisles of other
+                letters. The answer steers the robot before it reaches the aisle entrance, so answer as soon as the sign is readable. Answer with
+                exactly one of the allowed actions and nothing else. Picking areas, docks and charging stations are marked on the signs by name,
+                without rack numbers. Rack labels are an aisle letter and a rack number; rack B07 is in aisle B. Signs passed so far, latest first:
+                ''← DOCK 2 / ↑ B07-B18 / C07-C18 →''; ''← A06-A17 / ↑ B06-B17''; ''← F02-F13 / B02-B13 →''.'
+              D_safe: 15.0
+              workload:
+                res: 672
+                n_img: 2
+                n_txt: 512
+              difficulty: detail
+              actions:
+                LEFT:
+                  path:
+                  - - 47.2
+                    - 34.5
+                  goal: CHARGING#5
+                  v_max: 3.0
+                STRAIGHT:
+                  path:
+                  - - 55.0
+                    - 29.5
+                  - - 55.0
+                    - 36.6
+                  - - 66.7
+                    - 36.6
+                  - - 66.7
+                    - 28.2
+                  boundary: 2.25
+                  hint: Two camera views of the aisle sign are given, oldest first; pick the aisle whose range holds your rack. Docks, charging
+                    and packing areas are dead ends for this task. Forklifts and pallets may hide part of a sign; the camera frames are taken
+                    from different distances. Picking areas, docks and charging stations are marked on the signs by name, without rack numbers.
+                  D_safe: 5.65
+                  workload:
+                    res: 448
+                    n_img: 2
+                    n_txt: 128
+                  difficulty: views2
+                  actions:
+                    LEFT:
+                      path:
+                      - - 71.7
+                        - 28.2
+                      goal: CHARGING#6
+                      v_max: 3.0
+                    RIGHT:
+                      path:
+                      - - 61.7
+                        - 28.2
+                      goal: PACKING#7
+                      v_max: 3.0
+                    STRAIGHT:
+                      path:
+                      - - 66.7
+                        - 5.9
+                      boundary: 2.25
+                      hint: The aisle sign is partly hidden by racks; four camera views, oldest first, show it from different distances. The tote
+                        is heavy and the robot drives fast in empty aisles, so a wrong aisle costs much energy. The tote must reach the rack;
+                        do not enter aisles of other letters. Rack ranges are inclusive; B01-B12 holds B01, B07 and B12.
+                      D_safe: 15.0
+                      workload:
+                        res: 448
+                        n_img: 4
+                        n_txt: 128
+                      difficulty: views4
+                      actions:
+                        STRAIGHT:
+                          path:
+                          - - 66.7
+                            - 0.9
+                          goal: D01-D12#8
+                          v_max: 3.0
+                        LEFT:
+                          path:
+                          - - 77.6
+                            - 5.9
+                          - - 77.6
+                            - -11.2
+                          boundary: 2.25
+                          hint: Two camera views of the aisle sign are given, oldest first; pick the aisle whose range holds your rack. Picking
+                            areas, docks and charging stations are marked on the signs by name, without rack numbers. Rack ranges are inclusive;
+                            B01-B12 holds B01, B07 and B12. Aisle signs hang above the aisle entrances and show one row per branch with an arrow
+                            and a rack range.
+                          D_safe: 14.35
+                          workload:
+                            res: 448
+                            n_img: 2
+                            n_txt: 128
+                          difficulty: views2
+                          actions:
+                            RIGHT:
+                              path:
+                              - - 72.6
+                                - -11.2
+                              goal: F01-F12#9
+                              v_max: 3.0
+                            STRAIGHT:
+                              path:
+                              - - 77.6
+                                - -16.2
+                              goal: C01-C12#10
+                              v_max: 3.0
+                            LEFT:
+                              path:
+                              - - 101.9
+                                - -11.2
+                              boundary: 2.25
+                              hint: Racks block the view; four recent camera views of the aisle signs are given. If no sign names aisle B, choose
+                                STOP. The tote must reach the rack; do not enter aisles of other letters. Picking areas, docks and charging stations
+                                are marked on the signs by name, without rack numbers. The answer steers the robot before it reaches the aisle
+                                entrance, so answer as soon as the sign is readable.
+                              D_safe: 15.0
+                              workload:
+                                res: 448
+                                n_img: 4
+                                n_txt: 128
+                              difficulty: views4
+                              actions:
+                                LEFT:
+                                  path:
+                                  - - 101.9
+                                    - -6.2
+                                  goal: C02-C13#11
+                                  v_max: 3.0
+                                STRAIGHT:
+                                  path:
+                                  - - 106.9
+                                    - -11.2
+                                  goal: F02-F13#12
+                                  v_max: 3.0
+                                RIGHT:
+                                  path:
+                                  - - 101.9
+                                    - -30.4
+                                  boundary: 2.25
+                                  hint: 'Several aisle and rack labels are visible; use the high-resolution views and the task details to pick
+                                    the aisle. Answer with exactly one of the allowed actions and nothing else. Aisle signs hang above the aisle
+                                    entrances and show one row per branch with an arrow and a rack range. Rack ranges are inclusive; B01-B12 holds
+                                    B01, B07 and B12. Forklifts and pallets may hide part of a sign; the camera frames are taken from different
+                                    distances. Rack labels are an aisle letter and a rack number; rack B07 is in aisle B. The tote is heavy and
+                                    the robot drives fast in empty aisles, so a wrong aisle costs much energy. If no sign names aisle B, choose
+                                    STOP. The arrow next to a range points into the aisle that holds those racks. The tote must reach the rack;
+                                    do not enter aisles of other letters. Aisle signs show rack ranges such as B01-B12; the range holds every
+                                    rack number between its ends. The answer steers the robot before it reaches the aisle entrance, so answer
+                                    as soon as the sign is readable. Picking areas, docks and charging stations are marked on the signs by name,
+                                    without rack numbers. Racks of other letters are in other aisles; a range with a different letter never holds
+                                    rack B07. Docks, charging and packing areas are dead ends for this task. Signs passed so far, latest first:
+                                    ''← C02-C13 / ↑ F02-F13 / B02-B13 →''; ''← B01-B12 / ↑ C01-C12 / F01-F12 →''; ''← B01-B12 / ↑ D01-D12''; ''←
+                                    CHARGING / ↑ B06-B17 / PACKING →''; ''← CHARGING / ↑ B02-B13''; ''← DOCK 2 / ↑ B07-B18 / C07-C18 →''; ''←
+                                    A06-A17 / ↑ B06-B17''; ''← F02-F13 / B02-B13 →''.'
+                                  D_safe: 15.0
+                                  workload:
+                                    res: 672
+                                    n_img: 2
+                                    n_txt: 512
+                                  difficulty: detail
+                                  actions:
+                                    RIGHT:
+                                      path:
+                                      - - 96.9
+                                        - -30.4
+                                      goal: D03-D14#13
+                                      v_max: 3.0
+                                    STRAIGHT:
+                                      path:
+                                      - - 101.9
+                                        - -69.5
+                                      boundary: 2.25
+                                      hint: 'Racks block the view; four recent camera views of the aisle signs are given. Answer with exactly
+                                        one of the allowed actions and nothing else. The tote is heavy and the robot drives fast in empty aisles,
+                                        so a wrong aisle costs much energy. Aisle signs show rack ranges such as B01-B12; the range holds every
+                                        rack number between its ends. Signs passed so far, latest first: ''↑ B03-B14 / D03-D14 →''.'
+                                      D_safe: 15.0
+                                      workload:
+                                        res: 448
+                                        n_img: 4
+                                        n_txt: 128
+                                      difficulty: views4
+                                      actions:
+                                        LEFT:
+                                          path:
+                                          - - 106.9
+                                            - -69.5
+                                          goal: D03-D14#14
+                                          v_max: 3.0
+                                        RIGHT:
+                                          path:
+                                          - - 96.9
+                                            - -69.5
+                                          goal: A03-A14#15
+                                          v_max: 3.0
+                                        STRAIGHT:
+                                          path:
+                                          - - 101.9
+                                            - -76.2
+                                          - - 112.1
+                                            - -76.2
+                                          - - 112.1
+                                            - -47.2
+                                          boundary: 2.25
+                                          hint: The aisle sign is partly hidden by racks; four camera views, oldest first, show it from different
+                                            distances. The arrow next to a range points into the aisle that holds those racks. Rack ranges are
+                                            inclusive; B01-B12 holds B01, B07 and B12. Forklifts and pallets may hide part of a sign; the camera
+                                            frames are taken from different distances.
+                                          D_safe: 15.0
+                                          workload:
+                                            res: 448
+                                            n_img: 4
+                                            n_txt: 128
+                                          difficulty: views4
+                                          actions:
+                                            RIGHT:
+                                              path:
+                                              - - 117.1
+                                                - -47.2
+                                              goal: A01-A12#16
+                                              v_max: 3.0
+                                            STRAIGHT:
+                                              path:
+                                              - - 112.1
+                                                - -38.2
+                                              goal: B07
+                                              v_max: 3.0
+                                          v_max: 1.2
+                                          prompt_tokens_est: 112
+                                      v_max: 3.0
+                                      prompt_tokens_est: 128
+                                  v_max: 3.0
+                                  prompt_tokens_est: 412
+                              v_max: 3.0
+                              prompt_tokens_est: 126
+                          v_max: 1.2
+                          prompt_tokens_est: 119
+                      v_max: 3.0
+                      prompt_tokens_est: 110
+                  v_max: 3.0
+                  prompt_tokens_est: 120
+              v_max: 3.0
+              prompt_tokens_est: 371
+          v_max: 3.0
+          prompt_tokens_est: 121
+      v_max: 3.0
+      prompt_tokens_est: 113
+  v_max: 3.0
+  prompt_tokens_est: 102

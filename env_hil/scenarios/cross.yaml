@@ -1,0 +1,28 @@
+name: Cross Intersection
+order: 2
+description: left / right / straight
+usd: scenes/cross.usda
+instruction: Go to the exit.
+params:
+  hall: 2.0
+  yj: 6.0
+  lead: 3.0
+  half: 6.0
+  far: 8.0                  # corridor beyond the intersection [m]
+
+free:
+  - [-w/2, yj-D-lead-0.5, w/2, yj+hall+far]
+  - [-half, yj, half, yj+hall]
+objects:                    # hanging sign just past the intersection
+  - {name: exit_sign, rect: [-w/2+0.1, yj+hall+0.6, w/2-0.1, yj+hall+0.7], z: [2.0, 2.5], color: "#2F7A55", text: "EXIT →"}
+
+start: [0, yj-D-lead]
+route:
+  path: [[0, yj+hall/2]]
+  boundary: hall/2
+  hint: You are driving towards a four-way intersection.
+  actions:
+    LEFT:     {path: [[-half+1, yj+hall/2]], goal: WEST}
+    RIGHT:    {path: [[half-1, yj+hall/2]], goal: EXIT}
+    STRAIGHT: {path: [[0, yj+hall+far-1]], goal: NORTH}
+target: EXIT

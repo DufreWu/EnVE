@@ -1,0 +1,1463 @@
+name: Hospital 004
+order: 104
+usd: scenes/routes/hospital_004.usda
+description: 'generated hospital route: 19 decisions, corridor width 2.4 m'
+instruction: Deliver the medicine to room 214 in Ward B. Do not enter staff-only or closed areas.
+wall_h: 2.8
+target: R214
+generator:
+  profile: hospital
+  sub_seed: 4000
+  corridor_width: 2.4
+  decisions: 19
+  v_cap: 1.2
+  seed: 4
+  rejected: 0
+  events:
+  - 10
+  - 20
+  warnings: 19
+  profile_file: hospital.yaml
+  profile_cfg:
+    title: Hospital
+    stem: hospital
+    events:
+    - 10
+    - 20
+    corridor_width: 2.4
+    wall_h: 2.8
+    legs:
+    - - 5
+      - 9
+      - 0.5
+    - - 9
+      - 14
+      - 0.5
+    corner_leg:
+    - 4
+    - 10
+    p_corner: 0.25
+    p_cross: 0.35
+    dsafe_min: 2.0
+    dsafe_max: 10.0
+    v_cap: 1.2
+    p_slow: 0.35
+    v_slow: 0.6
+    target: R214
+    instruction: Deliver the medicine to room 214 in Ward B. Do not enter staff-only or closed areas.
+    labels:
+      style: zones
+      good: WARD B 210-219
+      pool:
+      - WARD A 101-119
+      - RADIOLOGY
+      - STAFF ONLY
+      - ICU
+      - PHARMACY
+      - WARD B CLOSED
+    sign_color: '#0F766E'
+    decor: carts
+    classes:
+      easy:
+        p: 0.2
+        res: 224
+        n_img: 1
+        n_txt: 128
+        hints:
+        - A zone sign hangs over the junction.
+        - A sign over the junction names the hospital zones.
+      rules:
+        p: 0.5
+        res: 448
+        n_img: 1
+        n_txt: 512
+        hints:
+        - Zone signs with room ranges and access restrictions hang over the junction; follow all conditions of the task.
+        - The junction sign shows zones, room ranges and access rules; a branch must satisfy every condition of the task.
+      busy:
+        p: 0.3
+        res: 336
+        n_img: 2
+        n_txt: 512
+        clutter: true
+        hints:
+        - Carts and people partly hide the zone signs; use the recent camera frames and all conditions of the task.
+        - The junction is busy and the sign is partly hidden; two camera frames, oldest first, are given.
+    context:
+    - Ward B holds rooms 210 to 219; room 214 is in Ward B.
+    - Branches marked STAFF ONLY or CLOSED must not be entered, even if they lead towards Ward B.
+    - Radiology, ICU and pharmacy are other departments and are dead ends for this delivery.
+    - Corridors are narrow and busy; the robot drives slowly in ward areas.
+    - If no open branch leads to Ward B, choose STOP.
+    - Zone signs hang above each junction and show one row per branch with an arrow and a zone name.
+    - Ward signs give the room range of the ward, for example WARD B 210-219.
+    - A ward marked CLOSED must not be entered, even when its room range contains your room.
+    - Staff-only areas are for hospital staff; the delivery robot must not enter them.
+    - Radiology, the ICU and the pharmacy are not part of this delivery; their branches are dead ends.
+    - Patients, beds and carts may stand in the corridor and hide part of a sign; the frames are taken while driving.
+    - The robot drives slowly in ward areas and keeps to the corridor; it cannot turn back quickly.
+    - The answer steers the robot before it reaches the junction, so answer as soon as every condition is clear.
+    - All conditions of the task must hold for the chosen branch (correct ward, open, not staff only).
+    - Answer with exactly one of the allowed actions and nothing else.
+free:
+- - -1.2
+  - -1.2
+  - 1.2
+  - 11.3
+- - -1.2
+  - 8.9
+  - 1.2
+  - 16.3
+- - -8.3
+  - 8.9
+  - 1.2
+  - 11.3
+- - -13.3
+  - 8.9
+  - -5.9
+  - 11.3
+- - -8.3
+  - 0.7
+  - -5.9
+  - 11.3
+- - -12.4
+  - 0.7
+  - -5.9
+  - 3.1
+- - -12.4
+  - -8.4
+  - -10.0
+  - 3.1
+- - -17.4
+  - -8.4
+  - -10.0
+  - -6.0
+- - -12.4
+  - -21.7
+  - -10.0
+  - -6.0
+- - -12.4
+  - -21.7
+  - -5.0
+  - -19.3
+- - -12.4
+  - -34.6
+  - -10.0
+  - -19.3
+- - -17.4
+  - -34.6
+  - -10.0
+  - -32.2
+- - -12.4
+  - -34.6
+  - -1.0
+  - -32.2
+- - -3.4
+  - -39.6
+  - -1.0
+  - -32.2
+- - -3.4
+  - -34.6
+  - -1.0
+  - -24.1
+- - -3.4
+  - -26.5
+  - 4.0
+  - -24.1
+- - -3.4
+  - -26.5
+  - -1.0
+  - -12.5
+- - -8.4
+  - -14.9
+  - -1.0
+  - -12.5
+- - -3.4
+  - -14.9
+  - -1.0
+  - -7.5
+- - -3.4
+  - -14.9
+  - 6.6
+  - -12.5
+- - 4.2
+  - -14.9
+  - 6.6
+  - -7.5
+- - 4.2
+  - -14.9
+  - 19.1
+  - -12.5
+- - 16.7
+  - -19.9
+  - 19.1
+  - -12.5
+- - 16.7
+  - -14.9
+  - 24.1
+  - -12.5
+- - 16.7
+  - -14.9
+  - 19.1
+  - -5.9
+- - 11.7
+  - -8.3
+  - 19.1
+  - -5.9
+- - 16.7
+  - -8.3
+  - 33.0
+  - -5.9
+- - 30.6
+  - -8.3
+  - 33.0
+  - -0.9
+- - 30.6
+  - -8.3
+  - 45.0
+  - -5.9
+- - 42.6
+  - -8.3
+  - 45.0
+  - -0.9
+- - 42.6
+  - -12.9
+  - 45.0
+  - -5.9
+- - 42.6
+  - -12.9
+  - 57.4
+  - -10.5
+- - 55.0
+  - -12.9
+  - 57.4
+  - -5.5
+- - 55.0
+  - -12.9
+  - 62.4
+  - -10.5
+- - 55.0
+  - -20.6
+  - 57.4
+  - -10.5
+- - 55.0
+  - -20.6
+  - 62.4
+  - -18.2
+- - 50.0
+  - -20.6
+  - 57.4
+  - -18.2
+- - 55.0
+  - -30.9
+  - 57.4
+  - -18.2
+- - 55.0
+  - -30.9
+  - 62.4
+  - -28.5
+- - 50.0
+  - -30.9
+  - 57.4
+  - -28.5
+- - 55.0
+  - -37.3
+  - 57.4
+  - -28.5
+- - 50.0
+  - -37.3
+  - 57.4
+  - -34.9
+- - 55.0
+  - -42.3
+  - 57.4
+  - -34.9
+- - 55.0
+  - -37.3
+  - 65.5
+  - -34.9
+- - 63.1
+  - -42.3
+  - 65.5
+  - -34.9
+- - 63.1
+  - -37.3
+  - 70.4
+  - -34.9
+- - 68.0
+  - -37.3
+  - 70.4
+  - -26.9
+- - 68.0
+  - -29.3
+  - 75.4
+  - -26.9
+- - 68.0
+  - -29.3
+  - 70.4
+  - -18.9
+- - 67.0
+  - -22.3
+  - 71.4
+  - -15.9
+objects:
+- name: sign_00
+  rect:
+  - -1.152
+  - 11.11
+  - 1.152
+  - 11.19
+  z:
+  - 1.9
+  - 2.6
+  color: '#0F766E'
+  text: '← WARD B 210-219
+
+    ↑ RADIOLOGY'
+- name: sign_01
+  rect:
+  - -8.19
+  - 8.948
+  - -8.11
+  - 11.252
+  z:
+  - 1.9
+  - 2.6
+  color: '#0F766E'
+  text: '← WARD B 210-219
+
+    ↑ PHARMACY'
+- name: box_01_l
+  rect:
+  - -5.52
+  - 8.98
+  - -5.08
+  - 9.42
+  z:
+  - 0.0
+  - 0.9032903467193002
+  color: '#B45309'
+- name: box_01_r
+  rect:
+  - -5.52
+  - 10.78
+  - -5.08
+  - 11.22
+  z:
+  - 0.0
+  - 0.7233253051504718
+  color: '#B45309'
+- name: carts_c05_0_l
+  rect:
+  - -6.4
+  - 5.192
+  - -5.9
+  - 6.092
+  z:
+  - 0.0
+  - 0.95
+  color: '#CBD5E1'
+- name: sign_02
+  rect:
+  - -12.352
+  - -8.29
+  - -10.048
+  - -8.21
+  z:
+  - 1.9
+  - 2.6
+  color: '#0F766E'
+  text: '↑ WARD B 210-219
+
+    RADIOLOGY →'
+- name: box_02_l
+  rect:
+  - -10.52
+  - -5.62
+  - -10.08
+  - -5.18
+  z:
+  - 0.0
+  - 1.2930418084714477
+  color: '#B45309'
+- name: box_02_r
+  rect:
+  - -12.32
+  - -5.62
+  - -11.88
+  - -5.18
+  z:
+  - 0.0
+  - 1.1709961404064568
+  color: '#B45309'
+- name: sign_03
+  rect:
+  - -12.352
+  - -21.59
+  - -10.048
+  - -21.51
+  z:
+  - 1.9
+  - 2.6
+  color: '#0F766E'
+  text: '← ICU
+
+    ↑ WARD B 210-219'
+- name: carts_d03_0_r
+  rect:
+  - -12.4
+  - -13.343
+  - -11.9
+  - -12.443
+  z:
+  - 0.0
+  - 0.95
+  color: '#CBD5E1'
+- name: sign_04
+  rect:
+  - -12.352
+  - -34.49
+  - -10.048
+  - -34.41
+  z:
+  - 1.9
+  - 2.6
+  color: '#0F766E'
+  text: '← WARD B 210-219
+
+    ICU →'
+- name: carts_d04_0_l
+  rect:
+  - -10.5
+  - -24.104
+  - -10.0
+  - -23.204
+  z:
+  - 0.0
+  - 0.95
+  color: '#CBD5E1'
+- name: carts_d04_0_r
+  rect:
+  - -12.4
+  - -24.104
+  - -11.9
+  - -23.204
+  z:
+  - 0.0
+  - 0.95
+  color: '#CBD5E1'
+- name: box_04_l
+  rect:
+  - -10.52
+  - -31.82
+  - -10.08
+  - -31.38
+  z:
+  - 0.0
+  - 0.6473056740704997
+  color: '#B45309'
+- name: box_04_r
+  rect:
+  - -12.32
+  - -31.82
+  - -11.88
+  - -31.38
+  z:
+  - 0.0
+  - 0.8599865444161613
+  color: '#B45309'
+- name: sign_05
+  rect:
+  - -1.19
+  - -34.552
+  - -1.11
+  - -32.248
+  z:
+  - 1.9
+  - 2.6
+  color: '#0F766E'
+  text: '← WARD B 210-219
+
+    PHARMACY →'
+- name: carts_d05_0_l
+  rect:
+  - -7.022
+  - -32.7
+  - -6.122
+  - -32.2
+  z:
+  - 0.0
+  - 0.95
+  color: '#CBD5E1'
+- name: sign_06
+  rect:
+  - -3.352
+  - -24.29
+  - -1.048
+  - -24.21
+  z:
+  - 1.9
+  - 2.6
+  color: '#0F766E'
+  text: '↑ WARD B 210-219
+
+    WARD B CLOSED →'
+- name: sign_07
+  rect:
+  - -3.352
+  - -12.69
+  - -1.048
+  - -12.61
+  z:
+  - 1.9
+  - 2.6
+  color: '#0F766E'
+  text: '← PHARMACY
+
+    ↑ WARD B CLOSED
+
+    WARD B 210-219 →'
+- name: carts_d07_0_r
+  rect:
+  - -1.5
+  - -19.777
+  - -1.0
+  - -18.877
+  z:
+  - 0.0
+  - 0.95
+  color: '#CBD5E1'
+- name: sign_08
+  rect:
+  - 6.41
+  - -14.852
+  - 6.49
+  - -12.548
+  z:
+  - 1.9
+  - 2.6
+  color: '#0F766E'
+  text: '← WARD B CLOSED
+
+    ↑ WARD B 210-219'
+- name: carts_d08_0_r
+  rect:
+  - 1.571
+  - -14.9
+  - 2.471
+  - -14.4
+  z:
+  - 0.0
+  - 0.95
+  color: '#CBD5E1'
+- name: sign_09
+  rect:
+  - 18.91
+  - -14.852
+  - 18.99
+  - -12.548
+  z:
+  - 1.9
+  - 2.6
+  color: '#0F766E'
+  text: '← WARD B 210-219
+
+    ↑ PHARMACY
+
+    WARD B CLOSED →'
+- name: box_09_l
+  rect:
+  - 15.88
+  - -13.02
+  - 16.32
+  - -12.58
+  z:
+  - 0.0
+  - 0.6316056652589227
+  color: '#B45309'
+- name: box_09_r
+  rect:
+  - 15.88
+  - -14.82
+  - 16.32
+  - -14.38
+  z:
+  - 0.0
+  - 1.1398914798331936
+  color: '#B45309'
+- name: sign_10
+  rect:
+  - 16.748
+  - -6.09
+  - 19.052
+  - -6.01
+  z:
+  - 1.9
+  - 2.6
+  color: '#0F766E'
+  text: '← PHARMACY
+
+    WARD B 210-219 →'
+- name: sign_11
+  rect:
+  - 32.81
+  - -8.252
+  - 32.89
+  - -5.948
+  z:
+  - 1.9
+  - 2.6
+  color: '#0F766E'
+  text: '← STAFF ONLY
+
+    ↑ WARD B 210-219'
+- name: carts_d11_0_l
+  rect:
+  - 21.851
+  - -6.4
+  - 22.751
+  - -5.9
+  z:
+  - 0.0
+  - 0.95
+  color: '#CBD5E1'
+- name: carts_d11_0_r
+  rect:
+  - 21.851
+  - -8.3
+  - 22.751
+  - -7.8
+  z:
+  - 0.0
+  - 0.95
+  color: '#CBD5E1'
+- name: sign_12
+  rect:
+  - 44.81
+  - -8.252
+  - 44.89
+  - -5.948
+  z:
+  - 1.9
+  - 2.6
+  color: '#0F766E'
+  text: '← ICU
+
+    WARD B 210-219 →'
+- name: carts_d12_0_l
+  rect:
+  - 37.417
+  - -6.4
+  - 38.317
+  - -5.9
+  z:
+  - 0.0
+  - 0.95
+  color: '#CBD5E1'
+- name: box_12_l
+  rect:
+  - 41.78
+  - -6.42
+  - 42.22
+  - -5.98
+  z:
+  - 0.0
+  - 0.8175165733058398
+  color: '#B45309'
+- name: box_12_r
+  rect:
+  - 41.78
+  - -8.22
+  - 42.22
+  - -7.78
+  z:
+  - 0.0
+  - 0.714484116084734
+  color: '#B45309'
+- name: sign_13
+  rect:
+  - 57.21
+  - -12.852
+  - 57.29
+  - -10.548
+  z:
+  - 1.9
+  - 2.6
+  color: '#0F766E'
+  text: '← WARD B CLOSED
+
+    ↑ WARD A 101-119
+
+    WARD B 210-219 →'
+- name: carts_d13_0_r
+  rect:
+  - 46.428
+  - -12.9
+  - 47.328
+  - -12.4
+  z:
+  - 0.0
+  - 0.95
+  color: '#CBD5E1'
+- name: sign_14
+  rect:
+  - 55.048
+  - -20.49
+  - 57.352
+  - -20.41
+  z:
+  - 1.9
+  - 2.6
+  color: '#0F766E'
+  text: '← ICU
+
+    ↑ WARD B 210-219
+
+    RADIOLOGY →'
+- name: carts_d14_0_r
+  rect:
+  - 55.0
+  - -16.854
+  - 55.5
+  - -15.954
+  z:
+  - 0.0
+  - 0.95
+  color: '#CBD5E1'
+- name: sign_15
+  rect:
+  - 55.048
+  - -30.79
+  - 57.352
+  - -30.71
+  z:
+  - 1.9
+  - 2.6
+  color: '#0F766E'
+  text: '← PHARMACY
+
+    ↑ WARD B 210-219
+
+    RADIOLOGY →'
+- name: box_15_l
+  rect:
+  - 56.88
+  - -28.12
+  - 57.32
+  - -27.68
+  z:
+  - 0.0
+  - 0.9569406555368886
+  color: '#B45309'
+- name: box_15_r
+  rect:
+  - 55.08
+  - -28.12
+  - 55.52
+  - -27.68
+  z:
+  - 0.0
+  - 1.150059735073975
+  color: '#B45309'
+- name: sign_16
+  rect:
+  - 55.048
+  - -37.19
+  - 57.352
+  - -37.11
+  z:
+  - 1.9
+  - 2.6
+  color: '#0F766E'
+  text: '← WARD B 210-219
+
+    ↑ STAFF ONLY
+
+    PHARMACY →'
+- name: sign_17
+  rect:
+  - 65.31
+  - -37.252
+  - 65.39
+  - -34.948
+  z:
+  - 1.9
+  - 2.6
+  color: '#0F766E'
+  text: '↑ WARD B 210-219
+
+    PHARMACY →'
+- name: sign_18
+  rect:
+  - 68.048
+  - -27.09
+  - 70.352
+  - -27.01
+  z:
+  - 1.9
+  - 2.6
+  color: '#0F766E'
+  text: '↑ WARD B 210-219
+
+    WARD B CLOSED →'
+start:
+- 0.0
+- 0.0
+route:
+  path:
+  - - 0.0
+    - 10.1
+  boundary: 1.7
+  hint: Zone signs with room ranges and access restrictions hang over the junction; follow all conditions of the task. Ward signs give the room
+    range of the ward, for example WARD B 210-219. The robot drives slowly in ward areas and keeps to the corridor; it cannot turn back quickly.
+    Answer with exactly one of the allowed actions and nothing else. If no open branch leads to Ward B, choose STOP. Radiology, ICU and pharmacy
+    are other departments and are dead ends for this delivery. Radiology, the ICU and the pharmacy are not part of this delivery; their branches
+    are dead ends. Patients, beds and carts may stand in the corridor and hide part of a sign; the frames are taken while driving. Ward B holds
+    rooms 210 to 219; room 214 is in Ward B. Corridors are narrow and busy; the robot drives slowly in ward areas. A ward marked CLOSED must not
+    be entered, even when its room range contains your room. Zone signs hang above each junction and show one row per branch with an arrow and
+    a zone name. All conditions of the task must hold for the chosen branch (correct ward, open, not staff only). Branches marked STAFF ONLY or
+    CLOSED must not be entered, even if they lead towards Ward B. Staff-only areas are for hospital staff; the delivery robot must not enter them.
+    The answer steers the robot before it reaches the junction, so answer as soon as every condition is clear.
+  D_safe: 7.9
+  workload:
+    res: 448
+    n_img: 1
+    n_txt: 512
+  difficulty: rules
+  actions:
+    STRAIGHT:
+      path:
+      - - 0.0
+        - 15.1
+      goal: RADIOLOGY#1
+      v_max: 1.2
+    LEFT:
+      path:
+      - - -7.1
+        - 10.1
+      boundary: 1.7
+      hint: 'The junction is busy and the sign is partly hidden; two camera frames, oldest first, are given. Radiology, the ICU and the pharmacy
+        are not part of this delivery; their branches are dead ends. Answer with exactly one of the allowed actions and nothing else. Radiology,
+        ICU and pharmacy are other departments and are dead ends for this delivery. A ward marked CLOSED must not be entered, even when its room
+        range contains your room. All conditions of the task must hold for the chosen branch (correct ward, open, not staff only). Staff-only
+        areas are for hospital staff; the delivery robot must not enter them. If no open branch leads to Ward B, choose STOP. Ward B holds rooms
+        210 to 219; room 214 is in Ward B. Zone signs hang above each junction and show one row per branch with an arrow and a zone name. Branches
+        marked STAFF ONLY or CLOSED must not be entered, even if they lead towards Ward B. Corridors are narrow and busy; the robot drives slowly
+        in ward areas. The robot drives slowly in ward areas and keeps to the corridor; it cannot turn back quickly. Patients, beds and carts
+        may stand in the corridor and hide part of a sign; the frames are taken while driving. Ward signs give the room range of the ward, for
+        example WARD B 210-219. The answer steers the robot before it reaches the junction, so answer as soon as every condition is clear. Signs
+        passed so far, latest first: ''← WARD B 210-219 / ↑ RADIOLOGY''.'
+      D_safe: 4.9
+      workload:
+        res: 336
+        n_img: 2
+        n_txt: 512
+      difficulty: busy
+      actions:
+        STRAIGHT:
+          path:
+          - - -12.1
+            - 10.1
+          goal: PHARMACY#2
+          v_max: 1.2
+        LEFT:
+          path:
+          - - -7.1
+            - 1.9
+          - - -11.2
+            - 1.9
+          - - -11.2
+            - -7.2
+          boundary: 1.7
+          hint: 'The junction is busy and the sign is partly hidden; two camera frames, oldest first, are given. Patients, beds and carts may
+            stand in the corridor and hide part of a sign; the frames are taken while driving. Branches marked STAFF ONLY or CLOSED must not be
+            entered, even if they lead towards Ward B. A ward marked CLOSED must not be entered, even when its room range contains your room.
+            Ward B holds rooms 210 to 219; room 214 is in Ward B. Radiology, the ICU and the pharmacy are not part of this delivery; their branches
+            are dead ends. Zone signs hang above each junction and show one row per branch with an arrow and a zone name. Answer with exactly
+            one of the allowed actions and nothing else. The robot drives slowly in ward areas and keeps to the corridor; it cannot turn back
+            quickly. Staff-only areas are for hospital staff; the delivery robot must not enter them. The answer steers the robot before it reaches
+            the junction, so answer as soon as every condition is clear. Radiology, ICU and pharmacy are other departments and are dead ends for
+            this delivery. If no open branch leads to Ward B, choose STOP. All conditions of the task must hold for the chosen branch (correct
+            ward, open, not staff only). Corridors are narrow and busy; the robot drives slowly in ward areas. Ward signs give the room range
+            of the ward, for example WARD B 210-219. Signs passed so far, latest first: ''← WARD B 210-219 / ↑ PHARMACY''; ''← WARD B 210-219
+            / ↑ RADIOLOGY''.'
+          D_safe: 6.9
+          workload:
+            res: 336
+            n_img: 2
+            n_txt: 512
+          difficulty: busy
+          actions:
+            RIGHT:
+              path:
+              - - -16.2
+                - -7.2
+              goal: RADIOLOGY#3
+              v_max: 1.2
+            STRAIGHT:
+              path:
+              - - -11.2
+                - -20.5
+              boundary: 1.7
+              hint: 'A zone sign hangs over the junction. If no open branch leads to Ward B, choose STOP. Radiology, the ICU and the pharmacy
+                are not part of this delivery; their branches are dead ends. Branches marked STAFF ONLY or CLOSED must not be entered, even if
+                they lead towards Ward B. Signs passed so far, latest first: ''↑ WARD B 210-219 / RADIOLOGY →''.'
+              D_safe: 10.0
+              workload:
+                res: 224
+                n_img: 1
+                n_txt: 128
+              difficulty: easy
+              actions:
+                LEFT:
+                  path:
+                  - - -6.2
+                    - -20.5
+                  goal: ICU#4
+                  v_max: 1.2
+                STRAIGHT:
+                  path:
+                  - - -11.2
+                    - -33.4
+                  boundary: 1.7
+                  hint: 'Carts and people partly hide the zone signs; use the recent camera frames and all conditions of the task. Branches marked
+                    STAFF ONLY or CLOSED must not be entered, even if they lead towards Ward B. The answer steers the robot before it reaches
+                    the junction, so answer as soon as every condition is clear. Ward signs give the room range of the ward, for example WARD
+                    B 210-219. If no open branch leads to Ward B, choose STOP. Radiology, ICU and pharmacy are other departments and are dead
+                    ends for this delivery. Staff-only areas are for hospital staff; the delivery robot must not enter them. A ward marked CLOSED
+                    must not be entered, even when its room range contains your room. Answer with exactly one of the allowed actions and nothing
+                    else. The robot drives slowly in ward areas and keeps to the corridor; it cannot turn back quickly. Patients, beds and carts
+                    may stand in the corridor and hide part of a sign; the frames are taken while driving. Ward B holds rooms 210 to 219; room
+                    214 is in Ward B. Corridors are narrow and busy; the robot drives slowly in ward areas. Zone signs hang above each junction
+                    and show one row per branch with an arrow and a zone name. All conditions of the task must hold for the chosen branch (correct
+                    ward, open, not staff only). Radiology, the ICU and the pharmacy are not part of this delivery; their branches are dead ends.
+                    Signs passed so far, latest first: ''← ICU / ↑ WARD B 210-219''; ''↑ WARD B 210-219 / RADIOLOGY →''; ''← WARD B 210-219 /
+                    ↑ PHARMACY''; ''← WARD B 210-219 / ↑ RADIOLOGY''.'
+                  D_safe: 10.0
+                  workload:
+                    res: 336
+                    n_img: 2
+                    n_txt: 512
+                  difficulty: busy
+                  actions:
+                    RIGHT:
+                      path:
+                      - - -16.2
+                        - -33.4
+                      goal: ICU#5
+                      v_max: 1.2
+                    LEFT:
+                      path:
+                      - - -2.2
+                        - -33.4
+                      boundary: 1.7
+                      hint: 'Zone signs with room ranges and access restrictions hang over the junction; follow all conditions of the task. Staff-only
+                        areas are for hospital staff; the delivery robot must not enter them. Radiology, the ICU and the pharmacy are not part
+                        of this delivery; their branches are dead ends. Branches marked STAFF ONLY or CLOSED must not be entered, even if they
+                        lead towards Ward B. The answer steers the robot before it reaches the junction, so answer as soon as every condition
+                        is clear. Radiology, ICU and pharmacy are other departments and are dead ends for this delivery. Ward signs give the room
+                        range of the ward, for example WARD B 210-219. Corridors are narrow and busy; the robot drives slowly in ward areas. A
+                        ward marked CLOSED must not be entered, even when its room range contains your room. All conditions of the task must hold
+                        for the chosen branch (correct ward, open, not staff only). Zone signs hang above each junction and show one row per branch
+                        with an arrow and a zone name. Patients, beds and carts may stand in the corridor and hide part of a sign; the frames
+                        are taken while driving. If no open branch leads to Ward B, choose STOP. Ward B holds rooms 210 to 219; room 214 is in
+                        Ward B. The robot drives slowly in ward areas and keeps to the corridor; it cannot turn back quickly. Answer with exactly
+                        one of the allowed actions and nothing else. Signs passed so far, latest first: ''← WARD B 210-219 / ICU →''; ''← ICU
+                        / ↑ WARD B 210-219''; ''↑ WARD B 210-219 / RADIOLOGY →''; ''← WARD B 210-219 / ↑ PHARMACY''; ''← WARD B 210-219 / ↑ RADIOLOGY''.'
+                      D_safe: 6.8
+                      workload:
+                        res: 448
+                        n_img: 1
+                        n_txt: 512
+                      difficulty: rules
+                      actions:
+                        RIGHT:
+                          path:
+                          - - -2.2
+                            - -38.4
+                          goal: PHARMACY#6
+                          v_max: 1.2
+                        LEFT:
+                          path:
+                          - - -2.2
+                            - -25.3
+                          boundary: 1.7
+                          hint: A sign over the junction names the hospital zones. Staff-only areas are for hospital staff; the delivery robot
+                            must not enter them. Ward B holds rooms 210 to 219; room 214 is in Ward B. Zone signs hang above each junction and
+                            show one row per branch with an arrow and a zone name.
+                          D_safe: 5.9
+                          workload:
+                            res: 224
+                            n_img: 1
+                            n_txt: 128
+                          difficulty: easy
+                          actions:
+                            RIGHT:
+                              path:
+                              - - 2.8
+                                - -25.3
+                              goal: WARD B CLOSED#7
+                              v_max: 1.2
+                            STRAIGHT:
+                              path:
+                              - - -2.2
+                                - -13.7
+                              boundary: 1.7
+                              hint: 'Zone signs with room ranges and access restrictions hang over the junction; follow all conditions of the
+                                task. Zone signs hang above each junction and show one row per branch with an arrow and a zone name. Staff-only
+                                areas are for hospital staff; the delivery robot must not enter them. Corridors are narrow and busy; the robot
+                                drives slowly in ward areas. Ward signs give the room range of the ward, for example WARD B 210-219. Patients,
+                                beds and carts may stand in the corridor and hide part of a sign; the frames are taken while driving. All conditions
+                                of the task must hold for the chosen branch (correct ward, open, not staff only). Branches marked STAFF ONLY or
+                                CLOSED must not be entered, even if they lead towards Ward B. Ward B holds rooms 210 to 219; room 214 is in Ward
+                                B. If no open branch leads to Ward B, choose STOP. The answer steers the robot before it reaches the junction,
+                                so answer as soon as every condition is clear. The robot drives slowly in ward areas and keeps to the corridor;
+                                it cannot turn back quickly. Radiology, the ICU and the pharmacy are not part of this delivery; their branches
+                                are dead ends. A ward marked CLOSED must not be entered, even when its room range contains your room. Radiology,
+                                ICU and pharmacy are other departments and are dead ends for this delivery. Answer with exactly one of the allowed
+                                actions and nothing else. Signs passed so far, latest first: ''↑ WARD B 210-219 / WARD B CLOSED →''; ''← WARD
+                                B 210-219 / PHARMACY →''; ''← WARD B 210-219 / ICU →''; ''← ICU / ↑ WARD B 210-219''; ''↑ WARD B 210-219 / RADIOLOGY
+                                →''; ''← WARD B 210-219 / ↑ PHARMACY''; ''← WARD B 210-219 / ↑ RADIOLOGY''.'
+                              D_safe: 9.4
+                              workload:
+                                res: 448
+                                n_img: 1
+                                n_txt: 512
+                              difficulty: rules
+                              actions:
+                                LEFT:
+                                  path:
+                                  - - -7.2
+                                    - -13.7
+                                  goal: PHARMACY#8
+                                  v_max: 1.2
+                                STRAIGHT:
+                                  path:
+                                  - - -2.2
+                                    - -8.7
+                                  goal: WARD B CLOSED#9
+                                  v_max: 1.2
+                                RIGHT:
+                                  path:
+                                  - - 5.4
+                                    - -13.7
+                                  boundary: 1.7
+                                  hint: A sign over the junction names the hospital zones. All conditions of the task must hold for the chosen
+                                    branch (correct ward, open, not staff only). Branches marked STAFF ONLY or CLOSED must not be entered, even
+                                    if they lead towards Ward B. Zone signs hang above each junction and show one row per branch with an arrow
+                                    and a zone name.
+                                  D_safe: 5.4
+                                  workload:
+                                    res: 224
+                                    n_img: 1
+                                    n_txt: 128
+                                  difficulty: easy
+                                  actions:
+                                    LEFT:
+                                      path:
+                                      - - 5.4
+                                        - -8.7
+                                      goal: WARD B CLOSED#10
+                                      v_max: 1.2
+                                    STRAIGHT:
+                                      path:
+                                      - - 17.9
+                                        - -13.7
+                                      boundary: 1.7
+                                      hint: 'Carts and people partly hide the zone signs; use the recent camera frames and all conditions of the
+                                        task. All conditions of the task must hold for the chosen branch (correct ward, open, not staff only).
+                                        The answer steers the robot before it reaches the junction, so answer as soon as every condition is clear.
+                                        Corridors are narrow and busy; the robot drives slowly in ward areas. Patients, beds and carts may stand
+                                        in the corridor and hide part of a sign; the frames are taken while driving. Ward signs give the room
+                                        range of the ward, for example WARD B 210-219. Branches marked STAFF ONLY or CLOSED must not be entered,
+                                        even if they lead towards Ward B. If no open branch leads to Ward B, choose STOP. Zone signs hang above
+                                        each junction and show one row per branch with an arrow and a zone name. Radiology, ICU and pharmacy are
+                                        other departments and are dead ends for this delivery. A ward marked CLOSED must not be entered, even
+                                        when its room range contains your room. Answer with exactly one of the allowed actions and nothing else.
+                                        Ward B holds rooms 210 to 219; room 214 is in Ward B. Staff-only areas are for hospital staff; the delivery
+                                        robot must not enter them. Radiology, the ICU and the pharmacy are not part of this delivery; their branches
+                                        are dead ends. The robot drives slowly in ward areas and keeps to the corridor; it cannot turn back quickly.
+                                        Signs passed so far, latest first: ''← WARD B CLOSED / ↑ WARD B 210-219''; ''← PHARMACY / ↑ WARD B CLOSED
+                                        / WARD B 210-219 →''; ''↑ WARD B 210-219 / WARD B CLOSED →''; ''← WARD B 210-219 / PHARMACY →''; ''← WARD
+                                        B 210-219 / ICU →''; ''← ICU / ↑ WARD B 210-219''; ''↑ WARD B 210-219 / RADIOLOGY →''; ''← WARD B 210-219
+                                        / ↑ PHARMACY''; ''← WARD B 210-219 / ↑ RADIOLOGY''.'
+                                      D_safe: 10.0
+                                      workload:
+                                        res: 336
+                                        n_img: 2
+                                        n_txt: 512
+                                      difficulty: busy
+                                      actions:
+                                        RIGHT:
+                                          path:
+                                          - - 17.9
+                                            - -18.7
+                                          goal: WARD B CLOSED#11
+                                          v_max: 1.2
+                                        STRAIGHT:
+                                          path:
+                                          - - 22.9
+                                            - -13.7
+                                          goal: PHARMACY#12
+                                          v_max: 1.2
+                                        LEFT:
+                                          path:
+                                          - - 17.9
+                                            - -7.1
+                                          boundary: 1.7
+                                          hint: 'Zone signs with room ranges and access restrictions hang over the junction; follow all conditions
+                                            of the task. Staff-only areas are for hospital staff; the delivery robot must not enter them. Patients,
+                                            beds and carts may stand in the corridor and hide part of a sign; the frames are taken while driving.
+                                            Answer with exactly one of the allowed actions and nothing else. The robot drives slowly in ward areas
+                                            and keeps to the corridor; it cannot turn back quickly. If no open branch leads to Ward B, choose
+                                            STOP. Ward signs give the room range of the ward, for example WARD B 210-219. Ward B holds rooms 210
+                                            to 219; room 214 is in Ward B. Zone signs hang above each junction and show one row per branch with
+                                            an arrow and a zone name. Branches marked STAFF ONLY or CLOSED must not be entered, even if they lead
+                                            towards Ward B. A ward marked CLOSED must not be entered, even when its room range contains your room.
+                                            Radiology, the ICU and the pharmacy are not part of this delivery; their branches are dead ends. All
+                                            conditions of the task must hold for the chosen branch (correct ward, open, not staff only). Corridors
+                                            are narrow and busy; the robot drives slowly in ward areas. Radiology, ICU and pharmacy are other
+                                            departments and are dead ends for this delivery. The answer steers the robot before it reaches the
+                                            junction, so answer as soon as every condition is clear. Signs passed so far, latest first: ''← WARD
+                                            B 210-219 / ↑ PHARMACY / WARD B CLOSED →''; ''← WARD B CLOSED / ↑ WARD B 210-219''; ''← PHARMACY /
+                                            ↑ WARD B CLOSED / WARD B 210-219 →''; ''↑ WARD B 210-219 / WARD B CLOSED →''; ''← WARD B 210-219 /
+                                            PHARMACY →''; ''← WARD B 210-219 / ICU →''; ''← ICU / ↑ WARD B 210-219''; ''↑ WARD B 210-219 / RADIOLOGY
+                                            →''; ''← WARD B 210-219 / ↑ PHARMACY''; ''← WARD B 210-219 / ↑ RADIOLOGY''.'
+                                          D_safe: 4.4
+                                          workload:
+                                            res: 448
+                                            n_img: 1
+                                            n_txt: 512
+                                          difficulty: rules
+                                          actions:
+                                            LEFT:
+                                              path:
+                                              - - 12.9
+                                                - -7.1
+                                              goal: PHARMACY#13
+                                              v_max: 1.2
+                                            RIGHT:
+                                              path:
+                                              - - 31.8
+                                                - -7.1
+                                              boundary: 1.7
+                                              hint: 'The junction sign shows zones, room ranges and access rules; a branch must satisfy every
+                                                condition of the task. Ward signs give the room range of the ward, for example WARD B 210-219.
+                                                If no open branch leads to Ward B, choose STOP. Staff-only areas are for hospital staff; the delivery
+                                                robot must not enter them. The answer steers the robot before it reaches the junction, so answer
+                                                as soon as every condition is clear. Zone signs hang above each junction and show one row per
+                                                branch with an arrow and a zone name. All conditions of the task must hold for the chosen branch
+                                                (correct ward, open, not staff only). Branches marked STAFF ONLY or CLOSED must not be entered,
+                                                even if they lead towards Ward B. Radiology, the ICU and the pharmacy are not part of this delivery;
+                                                their branches are dead ends. Radiology, ICU and pharmacy are other departments and are dead ends
+                                                for this delivery. Patients, beds and carts may stand in the corridor and hide part of a sign;
+                                                the frames are taken while driving. Ward B holds rooms 210 to 219; room 214 is in Ward B. Answer
+                                                with exactly one of the allowed actions and nothing else. A ward marked CLOSED must not be entered,
+                                                even when its room range contains your room. Corridors are narrow and busy; the robot drives slowly
+                                                in ward areas. The robot drives slowly in ward areas and keeps to the corridor; it cannot turn
+                                                back quickly. Signs passed so far, latest first: ''← PHARMACY / WARD B 210-219 →''; ''← WARD B
+                                                210-219 / ↑ PHARMACY / WARD B CLOSED →''; ''← WARD B CLOSED / ↑ WARD B 210-219''; ''← PHARMACY
+                                                / ↑ WARD B CLOSED / WARD B 210-219 →''; ''↑ WARD B 210-219 / WARD B CLOSED →''; ''← WARD B 210-219
+                                                / PHARMACY →''; ''← WARD B 210-219 / ICU →''; ''← ICU / ↑ WARD B 210-219''; ''↑ WARD B 210-219
+                                                / RADIOLOGY →''; ''← WARD B 210-219 / ↑ PHARMACY''; ''← WARD B 210-219 / ↑ RADIOLOGY''.'
+                                              D_safe: 10.0
+                                              workload:
+                                                res: 448
+                                                n_img: 1
+                                                n_txt: 512
+                                              difficulty: rules
+                                              actions:
+                                                LEFT:
+                                                  path:
+                                                  - - 31.8
+                                                    - -2.1
+                                                  goal: STAFF ONLY#14
+                                                  v_max: 1.2
+                                                STRAIGHT:
+                                                  path:
+                                                  - - 43.8
+                                                    - -7.1
+                                                  boundary: 1.7
+                                                  hint: 'Carts and people partly hide the zone signs; use the recent camera frames and all conditions
+                                                    of the task. Patients, beds and carts may stand in the corridor and hide part of a sign; the
+                                                    frames are taken while driving. Ward B holds rooms 210 to 219; room 214 is in Ward B. Staff-only
+                                                    areas are for hospital staff; the delivery robot must not enter them. The answer steers the
+                                                    robot before it reaches the junction, so answer as soon as every condition is clear. Corridors
+                                                    are narrow and busy; the robot drives slowly in ward areas. Branches marked STAFF ONLY or
+                                                    CLOSED must not be entered, even if they lead towards Ward B. Zone signs hang above each junction
+                                                    and show one row per branch with an arrow and a zone name. Ward signs give the room range
+                                                    of the ward, for example WARD B 210-219. The robot drives slowly in ward areas and keeps to
+                                                    the corridor; it cannot turn back quickly. All conditions of the task must hold for the chosen
+                                                    branch (correct ward, open, not staff only). If no open branch leads to Ward B, choose STOP.
+                                                    A ward marked CLOSED must not be entered, even when its room range contains your room. Answer
+                                                    with exactly one of the allowed actions and nothing else. Radiology, the ICU and the pharmacy
+                                                    are not part of this delivery; their branches are dead ends. Radiology, ICU and pharmacy are
+                                                    other departments and are dead ends for this delivery. Signs passed so far, latest first:
+                                                    ''← STAFF ONLY / ↑ WARD B 210-219''; ''← PHARMACY / WARD B 210-219 →''; ''← WARD B 210-219
+                                                    / ↑ PHARMACY / WARD B CLOSED →''; ''← WARD B CLOSED / ↑ WARD B 210-219''; ''← PHARMACY / ↑
+                                                    WARD B CLOSED / WARD B 210-219 →''; ''↑ WARD B 210-219 / WARD B CLOSED →''; ''← WARD B 210-219
+                                                    / PHARMACY →''; ''← WARD B 210-219 / ICU →''; ''← ICU / ↑ WARD B 210-219''; ''↑ WARD B 210-219
+                                                    / RADIOLOGY →''; ''← WARD B 210-219 / ↑ PHARMACY''; ''← WARD B 210-219 / ↑ RADIOLOGY''.'
+                                                  D_safe: 9.8
+                                                  workload:
+                                                    res: 336
+                                                    n_img: 2
+                                                    n_txt: 512
+                                                  difficulty: busy
+                                                  actions:
+                                                    LEFT:
+                                                      path:
+                                                      - - 43.8
+                                                        - -2.1
+                                                      goal: ICU#15
+                                                      v_max: 1.2
+                                                    RIGHT:
+                                                      path:
+                                                      - - 43.8
+                                                        - -11.7
+                                                      - - 56.2
+                                                        - -11.7
+                                                      boundary: 1.7
+                                                      hint: A sign over the junction names the hospital zones. The answer steers the robot before
+                                                        it reaches the junction, so answer as soon as every condition is clear. Corridors are
+                                                        narrow and busy; the robot drives slowly in ward areas. Staff-only areas are for hospital
+                                                        staff; the delivery robot must not enter them.
+                                                      D_safe: 10.0
+                                                      workload:
+                                                        res: 224
+                                                        n_img: 1
+                                                        n_txt: 128
+                                                      difficulty: easy
+                                                      actions:
+                                                        LEFT:
+                                                          path:
+                                                          - - 56.2
+                                                            - -6.7
+                                                          goal: WARD B CLOSED#16
+                                                          v_max: 1.2
+                                                        STRAIGHT:
+                                                          path:
+                                                          - - 61.2
+                                                            - -11.7
+                                                          goal: WARD A 101-119#17
+                                                          v_max: 1.2
+                                                        RIGHT:
+                                                          path:
+                                                          - - 56.2
+                                                            - -19.4
+                                                          boundary: 1.7
+                                                          hint: A zone sign hangs over the junction. The robot drives slowly in ward areas and
+                                                            keeps to the corridor; it cannot turn back quickly. All conditions of the task must
+                                                            hold for the chosen branch (correct ward, open, not staff only). Radiology, the ICU
+                                                            and the pharmacy are not part of this delivery; their branches are dead ends.
+                                                          D_safe: 5.5
+                                                          workload:
+                                                            res: 224
+                                                            n_img: 1
+                                                            n_txt: 128
+                                                          difficulty: easy
+                                                          actions:
+                                                            LEFT:
+                                                              path:
+                                                              - - 61.2
+                                                                - -19.4
+                                                              goal: ICU#18
+                                                              v_max: 1.2
+                                                            RIGHT:
+                                                              path:
+                                                              - - 51.2
+                                                                - -19.4
+                                                              goal: RADIOLOGY#19
+                                                              v_max: 1.2
+                                                            STRAIGHT:
+                                                              path:
+                                                              - - 56.2
+                                                                - -29.7
+                                                              boundary: 1.7
+                                                              hint: 'The junction is busy and the sign is partly hidden; two camera frames, oldest
+                                                                first, are given. Radiology, ICU and pharmacy are other departments and are dead
+                                                                ends for this delivery. Ward signs give the room range of the ward, for example
+                                                                WARD B 210-219. Branches marked STAFF ONLY or CLOSED must not be entered, even
+                                                                if they lead towards Ward B. The robot drives slowly in ward areas and keeps to
+                                                                the corridor; it cannot turn back quickly. A ward marked CLOSED must not be entered,
+                                                                even when its room range contains your room. Patients, beds and carts may stand
+                                                                in the corridor and hide part of a sign; the frames are taken while driving. Ward
+                                                                B holds rooms 210 to 219; room 214 is in Ward B. The answer steers the robot before
+                                                                it reaches the junction, so answer as soon as every condition is clear. Zone signs
+                                                                hang above each junction and show one row per branch with an arrow and a zone
+                                                                name. Staff-only areas are for hospital staff; the delivery robot must not enter
+                                                                them. If no open branch leads to Ward B, choose STOP. All conditions of the task
+                                                                must hold for the chosen branch (correct ward, open, not staff only). Radiology,
+                                                                the ICU and the pharmacy are not part of this delivery; their branches are dead
+                                                                ends. Corridors are narrow and busy; the robot drives slowly in ward areas. Answer
+                                                                with exactly one of the allowed actions and nothing else. Signs passed so far,
+                                                                latest first: ''← ICU / ↑ WARD B 210-219 / RADIOLOGY →''; ''← WARD B CLOSED /
+                                                                ↑ WARD A 101-119 / WARD B 210-219 →''; ''← ICU / WARD B 210-219 →''; ''← STAFF
+                                                                ONLY / ↑ WARD B 210-219''; ''← PHARMACY / WARD B 210-219 →''; ''← WARD B 210-219
+                                                                / ↑ PHARMACY / WARD B CLOSED →''; ''← WARD B CLOSED / ↑ WARD B 210-219''; ''←
+                                                                PHARMACY / ↑ WARD B CLOSED / WARD B 210-219 →''; ''↑ WARD B 210-219 / WARD B CLOSED
+                                                                →''; ''← WARD B 210-219 / PHARMACY →''; ''← WARD B 210-219 / ICU →''; ''← ICU
+                                                                / ↑ WARD B 210-219''.'
+                                                              D_safe: 8.1
+                                                              workload:
+                                                                res: 336
+                                                                n_img: 2
+                                                                n_txt: 512
+                                                              difficulty: busy
+                                                              actions:
+                                                                LEFT:
+                                                                  path:
+                                                                  - - 61.2
+                                                                    - -29.7
+                                                                  goal: PHARMACY#20
+                                                                  v_max: 1.2
+                                                                RIGHT:
+                                                                  path:
+                                                                  - - 51.2
+                                                                    - -29.7
+                                                                  goal: RADIOLOGY#21
+                                                                  v_max: 1.2
+                                                                STRAIGHT:
+                                                                  path:
+                                                                  - - 56.2
+                                                                    - -36.1
+                                                                  boundary: 1.7
+                                                                  hint: 'A zone sign hangs over the junction. If no open branch leads to Ward
+                                                                    B, choose STOP. Branches marked STAFF ONLY or CLOSED must not be entered,
+                                                                    even if they lead towards Ward B. A ward marked CLOSED must not be entered,
+                                                                    even when its room range contains your room. Signs passed so far, latest first:
+                                                                    ''← PHARMACY / ↑ WARD B 210-219 / RADIOLOGY →''.'
+                                                                  D_safe: 4.2
+                                                                  workload:
+                                                                    res: 224
+                                                                    n_img: 1
+                                                                    n_txt: 128
+                                                                  difficulty: easy
+                                                                  actions:
+                                                                    RIGHT:
+                                                                      path:
+                                                                      - - 51.2
+                                                                        - -36.1
+                                                                      goal: PHARMACY#22
+                                                                      v_max: 1.2
+                                                                    STRAIGHT:
+                                                                      path:
+                                                                      - - 56.2
+                                                                        - -41.1
+                                                                      goal: STAFF ONLY#23
+                                                                      v_max: 1.2
+                                                                    LEFT:
+                                                                      path:
+                                                                      - - 64.3
+                                                                        - -36.1
+                                                                      boundary: 1.7
+                                                                      hint: 'The junction sign shows zones, room ranges and access rules; a branch
+                                                                        must satisfy every condition of the task. Answer with exactly one of the
+                                                                        allowed actions and nothing else. Patients, beds and carts may stand in
+                                                                        the corridor and hide part of a sign; the frames are taken while driving.
+                                                                        The robot drives slowly in ward areas and keeps to the corridor; it cannot
+                                                                        turn back quickly. Ward B holds rooms 210 to 219; room 214 is in Ward
+                                                                        B. Ward signs give the room range of the ward, for example WARD B 210-219.
+                                                                        Staff-only areas are for hospital staff; the delivery robot must not enter
+                                                                        them. Radiology, the ICU and the pharmacy are not part of this delivery;
+                                                                        their branches are dead ends. If no open branch leads to Ward B, choose
+                                                                        STOP. All conditions of the task must hold for the chosen branch (correct
+                                                                        ward, open, not staff only). Corridors are narrow and busy; the robot
+                                                                        drives slowly in ward areas. A ward marked CLOSED must not be entered,
+                                                                        even when its room range contains your room. Radiology, ICU and pharmacy
+                                                                        are other departments and are dead ends for this delivery. Zone signs
+                                                                        hang above each junction and show one row per branch with an arrow and
+                                                                        a zone name. The answer steers the robot before it reaches the junction,
+                                                                        so answer as soon as every condition is clear. Branches marked STAFF ONLY
+                                                                        or CLOSED must not be entered, even if they lead towards Ward B. Signs
+                                                                        passed so far, latest first: ''← WARD B 210-219 / ↑ STAFF ONLY / PHARMACY
+                                                                        →''; ''← PHARMACY / ↑ WARD B 210-219 / RADIOLOGY →''; ''← ICU / ↑ WARD
+                                                                        B 210-219 / RADIOLOGY →''; ''← WARD B CLOSED / ↑ WARD A 101-119 / WARD
+                                                                        B 210-219 →''; ''← ICU / WARD B 210-219 →''; ''← STAFF ONLY / ↑ WARD B
+                                                                        210-219''; ''← PHARMACY / WARD B 210-219 →''; ''← WARD B 210-219 / ↑ PHARMACY
+                                                                        / WARD B CLOSED →''; ''← WARD B CLOSED / ↑ WARD B 210-219''; ''← PHARMACY
+                                                                        / ↑ WARD B CLOSED / WARD B 210-219 →''; ''↑ WARD B 210-219 / WARD B CLOSED
+                                                                        →''.'
+                                                                      D_safe: 5.9
+                                                                      workload:
+                                                                        res: 448
+                                                                        n_img: 1
+                                                                        n_txt: 512
+                                                                      difficulty: rules
+                                                                      actions:
+                                                                        RIGHT:
+                                                                          path:
+                                                                          - - 64.3
+                                                                            - -41.1
+                                                                          goal: PHARMACY#24
+                                                                          v_max: 1.2
+                                                                        STRAIGHT:
+                                                                          path:
+                                                                          - - 69.2
+                                                                            - -36.1
+                                                                          - - 69.2
+                                                                            - -28.1
+                                                                          boundary: 1.7
+                                                                          hint: A sign over the junction names the hospital zones. Zone signs
+                                                                            hang above each junction and show one row per branch with an arrow
+                                                                            and a zone name. If no open branch leads to Ward B, choose STOP. Ward
+                                                                            B holds rooms 210 to 219; room 214 is in Ward B. Branches marked STAFF
+                                                                            ONLY or CLOSED must not be entered, even if they lead towards Ward
+                                                                            B.
+                                                                          D_safe: 5.8
+                                                                          workload:
+                                                                            res: 224
+                                                                            n_img: 1
+                                                                            n_txt: 128
+                                                                          difficulty: easy
+                                                                          actions:
+                                                                            RIGHT:
+                                                                              path:
+                                                                              - - 74.2
+                                                                                - -28.1
+                                                                              goal: WARD B CLOSED#25
+                                                                              v_max: 1.2
+                                                                            STRAIGHT:
+                                                                              path:
+                                                                              - - 69.2
+                                                                                - -19.1
+                                                                              goal: R214
+                                                                              v_max: 1.2
+                                                                          v_max: 0.6
+                                                                          prompt_tokens_est: 126
+                                                                      v_max: 1.2
+                                                                      prompt_tokens_est: 509
+                                                                  v_max: 0.6
+                                                                  prompt_tokens_est: 129
+                                                              v_max: 0.6
+                                                              prompt_tokens_est: 505
+                                                          v_max: 1.2
+                                                          prompt_tokens_est: 124
+                                                      v_max: 0.6
+                                                      prompt_tokens_est: 120
+                                                  v_max: 0.6
+                                                  prompt_tokens_est: 499
+                                              v_max: 0.6
+                                              prompt_tokens_est: 492
+                                          v_max: 1.2
+                                          prompt_tokens_est: 483
+                                      v_max: 1.2
+                                      prompt_tokens_est: 472
+                                  v_max: 0.6
+                                  prompt_tokens_est: 124
+                              v_max: 1.2
+                              prompt_tokens_est: 450
+                          v_max: 1.2
+                          prompt_tokens_est: 111
+                      v_max: 1.2
+                      prompt_tokens_est: 430
+                  v_max: 1.2
+                  prompt_tokens_est: 422
+              v_max: 1.2
+              prompt_tokens_est: 126
+          v_max: 0.6
+          prompt_tokens_est: 405
+      v_max: 1.2
+      prompt_tokens_est: 396
+  v_max: 1.2
+  prompt_tokens_est: 383

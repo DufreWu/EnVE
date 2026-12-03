@@ -1,0 +1,65 @@
+name: Warehouse
+order: 4
+description: narrow aisles, semantic instruction, cluttered scene
+usd: scenes/warehouse.usda
+instruction: Pick up the orange box.
+wall_h: 3.2
+params:
+  rw: 1.2                   # rack width [m]; aisles are w wide
+  ry0: 3.0                  # racks from y = ry0 ...
+  ry1: 9.0                  # ... to ry1
+  ly: 1.6                   # y of the lane in front of the racks
+  lead: 3.0
+  xB: -rw/2-w/2             # aisle centres: A | rack | B | rack | C | rack | D
+  xA: -3*rw/2-3*w/2
+  xC: rw/2+w/2
+  xD: 3*rw/2+3*w/2
+  xw: 3*rw/2+2*w            # side walls at +-xw
+  y0: ly-1.0-D-lead
+  vaisle: 0.8               # narrow aisles: speed limit [m/s]
+
+free:
+  - [-xw, y0-0.5, xw, ry1+1]
+objects:
+  - {name: rack_1, rect: [xB-w/2-rw, ry0, xB-w/2, ry1], z: [0, 2.2], color: "#9AA3AF"}
+  - {name: rack_2, rect: [-rw/2, ry0, rw/2, ry1], z: [0, 2.2], color: "#9AA3AF"}
+  - {name: rack_3, rect: [xC+w/2, ry0, xC+w/2+rw, ry1], z: [0, 2.2], color: "#9AA3AF"}
+  - {name: box, rect: [xB-0.3, ry0+2.7, xB+0.3, ry0+3.3], z: [0, 0.5], color: "#C4743F"}
+  - {name: pallet, rect: [-xw+0.2, y0+2, -xw+1.4, y0+3.2], z: [0, 1.0], color: "#8B7355"}   # clutter
+  - {name: crate, rect: [xw-1.4, y0+4, xw-0.2, y0+5.2], z: [0, 1.2], color: "#7C8BA1"}
+  - {name: sign_A, rect: [xA-w/2+0.1, ry0-0.2, xA+w/2-0.1, ry0-0.1], z: [2.3, 2.8], color: "#1F3A5F", text: "A"}
+  - {name: sign_B, rect: [xB-w/2+0.1, ry0-0.2, xB+w/2-0.1, ry0-0.1], z: [2.3, 2.8], color: "#1F3A5F", text: "B"}
+  - {name: sign_C, rect: [xC-w/2+0.1, ry0-0.2, xC+w/2-0.1, ry0-0.1], z: [2.3, 2.8], color: "#1F3A5F", text: "C"}
+  - {name: sign_D, rect: [xD-w/2+0.1, ry0-0.2, xD+w/2-0.1, ry0-0.1], z: [2.3, 2.8], color: "#1F3A5F", text: "D"}
+
+start: [0, y0]
+route:
+  path: [[0, ly]]
+  boundary: 1.0
+  hint: Shelf aisles A, B (left) and C, D (right) are ahead; labels hang above each aisle. LEFT / RIGHT turns into the lane in front of the shelves.
+  actions:
+    LEFT:
+      path: [[xB, ly]]
+      boundary: 0.6
+      hint: You are in the lane in front of the shelves, driving left. RIGHT enters the next aisle (B), STRAIGHT continues to aisle A.
+      actions:
+        RIGHT: {path: [[xB, ry0+2.2]], goal: B, v_max: vaisle}
+        STRAIGHT:
+          path: [[xA, ly]]
+          boundary: 0.6
+          hint: RIGHT enters aisle A.
+          actions:
+            RIGHT: {path: [[xA, ry1-1]], goal: A, v_max: vaisle}
+    RIGHT:
+      path: [[xC, ly]]
+      boundary: 0.6
+      hint: You are in the lane in front of the shelves, driving right. LEFT enters the next aisle (C), STRAIGHT continues to aisle D.
+      actions:
+        LEFT: {path: [[xC, ry1-1]], goal: C, v_max: vaisle}
+        STRAIGHT:
+          path: [[xD, ly]]
+          boundary: 0.6
+          hint: LEFT enters aisle D.
+          actions:
+            LEFT: {path: [[xD, ry1-1]], goal: D, v_max: vaisle}
+target: B

@@ -1,0 +1,70 @@
+# Custom Mode, case study A: Office Navigation. Semantic navigation by door plates / room-number signs;
+# long decision distances, low-medium VLM input, 2 m/s site limit.
+# Keys (every profile):
+#   title, stem         display name / route file stem (<stem>_<seed>.yaml)
+#   events              [min, max] VLM decision events per route
+#   corridor_width      [m] (null: config corridor_width); wall_h [m]
+#   legs                [[lo, hi, p], ...] decision-leg lengths [m]; the straight approach sets D_safe
+#   corner_leg          [lo, hi] plain-corner leg length [m]; p_corner / p_cross: corner / cross-junction rates
+#   dsafe_min/max       clip of D_safe [m]
+#   v_cap               site speed limit [m/s] (null: robot limit); p_slow / v_slow: slow zones
+#   target, instruction goal name of the route end and the task given to the VLM
+#   labels              sign texts: style decoys | room_ranges | rack_ranges | zones (+ its parameters)
+#   sign_color, decor   sign plate colour; wall objects along the legs (doors | racks | carts | null)
+#   classes             VLM input by event difficulty: p, res, n_img, n_txt (measured prompt length the
+#                       per-event prompt is filled to), hints (one is drawn per event), clutter (boxes)
+#   context             task facts used to fill long prompts (with the earlier signs of the route)
+#   legibility_px       optional: cap D_safe so that the sign text is at least this many pixels high at the
+#                       trigger (event resolution, config camera.fov_deg); null / absent: no cap
+title: Office
+stem: office
+events: [10, 20]
+corridor_width: 2.0
+wall_h: 2.8
+legs: [[10, 18, 0.4], [18, 35, 0.6]]
+corner_leg: [6, 14]
+p_corner: 0.25
+p_cross: 0.35
+dsafe_min: 2.0
+dsafe_max: 15.0
+v_cap: 2.0
+p_slow: 0.1
+v_slow: 0.8
+target: R314
+instruction: Go to room 314.
+labels: {style: room_ranges, room: 314, extras: [MEETING, PRINT, KITCHEN, WC, LIFT]}
+sign_color: "#1E3A5F"
+decor: doors
+classes:
+  easy:
+    p: 0.45
+    res: 224
+    n_img: 1
+    n_txt: 32
+    hints:
+      - A room-number sign hangs over the junction.
+      - A sign over the junction shows room numbers.
+  medium:
+    p: 0.40
+    res: 336
+    n_img: 1
+    n_txt: 128
+    hints:
+      - A sign shows the room-number ranges in each direction; find the range that contains your room.
+      - The junction sign lists room ranges per direction; the arrow next to the range with your room is the way.
+  hard:
+    p: 0.15
+    res: 448
+    n_img: 1
+    n_txt: 128
+    hints:
+      - Small room-number plates and a direction sign; read the numbers carefully.
+      - The sign text is small; compare the room ranges digit by digit.
+context:
+  - Room numbers start with the floor number; room 314 is on the third floor.
+  - Signs give room ranges such as 301-308; a range contains every room number between its ends.
+  - Some branches lead to shared rooms (meeting, print, kitchen) instead of offices.
+  - If no range on the sign contains your room, choose STOP.
+  - Direction signs hang above the junctions and show one row per branch with an arrow and a room range.
+  - The arrow next to a range points into the corridor with those rooms.
+  - Answer with exactly one of the allowed actions and nothing else.

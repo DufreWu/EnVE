@@ -1,0 +1,1972 @@
+name: Office 002
+order: 102
+usd: scenes/routes/office_002.usda
+description: 'generated office route: 12 decisions, corridor width 2.0 m'
+instruction: Go to room 314.
+wall_h: 2.8
+target: R314
+generator:
+  profile: office
+  sub_seed: 2000
+  corridor_width: 2.0
+  decisions: 12
+  v_cap: 2.0
+  seed: 2
+  rejected: 0
+  events:
+  - 10
+  - 20
+  warnings: 12
+  profile_file: office.yaml
+  profile_cfg:
+    title: Office
+    stem: office
+    events:
+    - 10
+    - 20
+    corridor_width: 2.0
+    wall_h: 2.8
+    legs:
+    - - 10
+      - 18
+      - 0.4
+    - - 18
+      - 35
+      - 0.6
+    corner_leg:
+    - 6
+    - 14
+    p_corner: 0.25
+    p_cross: 0.35
+    dsafe_min: 2.0
+    dsafe_max: 15.0
+    v_cap: 2.0
+    p_slow: 0.1
+    v_slow: 0.8
+    target: R314
+    instruction: Go to room 314.
+    labels:
+      style: room_ranges
+      room: 314
+      extras:
+      - MEETING
+      - PRINT
+      - KITCHEN
+      - WC
+      - LIFT
+    sign_color: '#1E3A5F'
+    decor: doors
+    classes:
+      easy:
+        p: 0.45
+        res: 224
+        n_img: 1
+        n_txt: 32
+        hints:
+        - A room-number sign hangs over the junction.
+        - A sign over the junction shows room numbers.
+      medium:
+        p: 0.4
+        res: 336
+        n_img: 1
+        n_txt: 128
+        hints:
+        - A sign shows the room-number ranges in each direction; find the range that contains your room.
+        - The junction sign lists room ranges per direction; the arrow next to the range with your room is the way.
+      hard:
+        p: 0.15
+        res: 448
+        n_img: 1
+        n_txt: 128
+        hints:
+        - Small room-number plates and a direction sign; read the numbers carefully.
+        - The sign text is small; compare the room ranges digit by digit.
+    context:
+    - Room numbers start with the floor number; room 314 is on the third floor.
+    - Signs give room ranges such as 301-308; a range contains every room number between its ends.
+    - Some branches lead to shared rooms (meeting, print, kitchen) instead of offices.
+    - If no range on the sign contains your room, choose STOP.
+    - Direction signs hang above the junctions and show one row per branch with an arrow and a room range.
+    - The arrow next to a range points into the corridor with those rooms.
+    - Answer with exactly one of the allowed actions and nothing else.
+free:
+- - -1.0
+  - -1.0
+  - 1.0
+  - 19.5
+- - -1.0
+  - 17.5
+  - 1.0
+  - 24.5
+- - -9.9
+  - 17.5
+  - 1.0
+  - 19.5
+- - -9.9
+  - -5.0
+  - -7.9
+  - 19.5
+- - -14.9
+  - -5.0
+  - -7.9
+  - -3.0
+- - -9.9
+  - -38.7
+  - -7.9
+  - -3.0
+- - -14.9
+  - -38.7
+  - -7.9
+  - -36.7
+- - -9.9
+  - -43.7
+  - -7.9
+  - -36.7
+- - -9.9
+  - -38.7
+  - 13.8
+  - -36.7
+- - 11.8
+  - -38.7
+  - 13.8
+  - -31.7
+- - 11.8
+  - -38.7
+  - 18.8
+  - -36.7
+- - 11.8
+  - -57.3
+  - 13.8
+  - -36.7
+- - 11.8
+  - -57.3
+  - 18.8
+  - -55.3
+- - 11.8
+  - -86.0
+  - 13.8
+  - -55.3
+- - 11.8
+  - -91.0
+  - 13.8
+  - -84.0
+- - -12.4
+  - -86.0
+  - 13.8
+  - -84.0
+- - -12.4
+  - -86.0
+  - -10.4
+  - -79.0
+- - -12.4
+  - -97.0
+  - -10.4
+  - -84.0
+- - -12.4
+  - -97.0
+  - -5.4
+  - -95.0
+- - -12.4
+  - -102.0
+  - -10.4
+  - -95.0
+- - -47.1
+  - -97.0
+  - -10.4
+  - -95.0
+- - -52.1
+  - -97.0
+  - -45.1
+  - -95.0
+- - -47.1
+  - -97.0
+  - -45.1
+  - -84.4
+- - -47.1
+  - -86.4
+  - -32.8
+  - -84.4
+- - -34.8
+  - -86.4
+  - -32.8
+  - -79.4
+- - -34.8
+  - -86.4
+  - -27.8
+  - -84.4
+- - -34.8
+  - -92.6
+  - -32.8
+  - -84.4
+- - -34.8
+  - -92.6
+  - -20.0
+  - -90.6
+- - -22.0
+  - -92.6
+  - -20.0
+  - -62.5
+- - -27.0
+  - -64.5
+  - -20.0
+  - -62.5
+- - -22.0
+  - -64.5
+  - -20.0
+  - -57.5
+- - -22.0
+  - -64.5
+  - -8.3
+  - -62.5
+- - -10.3
+  - -64.5
+  - -8.3
+  - -54.2
+- - -16.7
+  - -56.2
+  - -8.3
+  - -54.2
+- - -16.7
+  - -56.2
+  - -14.7
+  - -46.4
+- - -38.9
+  - -48.4
+  - -14.7
+  - -46.4
+- - -43.9
+  - -48.4
+  - -36.9
+  - -46.4
+- - -38.9
+  - -48.4
+  - -36.9
+  - -38.4
+- - -39.9
+  - -41.4
+  - -35.9
+  - -35.4
+objects:
+- name: sign_00
+  rect:
+  - -0.96
+  - 19.31
+  - 0.96
+  - 19.39
+  z:
+  - 1.9
+  - 2.6
+  color: '#1E3A5F'
+  text: '← 309-316
+
+    ↑ 412-419'
+- name: doors_d00_0_l
+  rect:
+  - -1.0
+  - 2.355
+  - -0.94
+  - 2.955
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '271'
+- name: doors_d00_0_r
+  rect:
+  - 0.94
+  - 2.355
+  - 1.0
+  - 2.955
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '122'
+- name: doors_d00_1_l
+  rect:
+  - -1.0
+  - 7.355
+  - -0.94
+  - 7.955
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '134'
+- name: doors_d00_1_r
+  rect:
+  - 0.94
+  - 7.355
+  - 1.0
+  - 7.955
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '184'
+- name: doors_d00_2_l
+  rect:
+  - -1.0
+  - 12.355
+  - -0.94
+  - 12.955
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '274'
+- name: doors_d00_2_r
+  rect:
+  - 0.94
+  - 12.355
+  - 1.0
+  - 12.955
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '397'
+- name: doors_c03_0_l
+  rect:
+  - -3.717
+  - 17.5
+  - -3.117
+  - 17.56
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '313'
+- name: doors_c03_0_r
+  rect:
+  - -3.717
+  - 19.44
+  - -3.117
+  - 19.5
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '121'
+- name: sign_01
+  rect:
+  - -9.86
+  - -4.89
+  - -7.94
+  - -4.81
+  z:
+  - 1.9
+  - 2.6
+  color: '#1E3A5F'
+  text: '↑ 312-319
+
+    205-212 →'
+- name: doors_d01_0_l
+  rect:
+  - -7.96
+  - 15.071
+  - -7.9
+  - 15.671
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '228'
+- name: doors_d01_0_r
+  rect:
+  - -9.9
+  - 15.071
+  - -9.84
+  - 15.671
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '161'
+- name: doors_d01_1_l
+  rect:
+  - -7.96
+  - 10.071
+  - -7.9
+  - 10.671
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '311'
+- name: doors_d01_1_r
+  rect:
+  - -9.9
+  - 10.071
+  - -9.84
+  - 10.671
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '174'
+- name: doors_d01_2_l
+  rect:
+  - -7.96
+  - 5.071
+  - -7.9
+  - 5.671
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '152'
+- name: doors_d01_2_r
+  rect:
+  - -9.9
+  - 5.071
+  - -9.84
+  - 5.671
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '299'
+- name: doors_d01_3_l
+  rect:
+  - -7.96
+  - 0.071
+  - -7.9
+  - 0.671
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '151'
+- name: doors_d01_3_r
+  rect:
+  - -9.9
+  - 0.071
+  - -9.84
+  - 0.671
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '247'
+- name: sign_02
+  rect:
+  - -9.86
+  - -38.59
+  - -7.94
+  - -38.51
+  z:
+  - 1.9
+  - 2.6
+  color: '#1E3A5F'
+  text: '← 307-314
+
+    ↑ 416-423
+
+    329-336 →'
+- name: doors_d02_0_l
+  rect:
+  - -7.96
+  - -9.037
+  - -7.9
+  - -8.437
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '163'
+- name: doors_d02_0_r
+  rect:
+  - -9.9
+  - -9.037
+  - -9.84
+  - -8.437
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '245'
+- name: doors_d02_1_l
+  rect:
+  - -7.96
+  - -14.037
+  - -7.9
+  - -13.437
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '202'
+- name: doors_d02_1_r
+  rect:
+  - -9.9
+  - -14.037
+  - -9.84
+  - -13.437
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '389'
+- name: doors_d02_2_l
+  rect:
+  - -7.96
+  - -19.037
+  - -7.9
+  - -18.437
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '203'
+- name: doors_d02_2_r
+  rect:
+  - -9.9
+  - -19.037
+  - -9.84
+  - -18.437
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '233'
+- name: doors_d02_3_l
+  rect:
+  - -7.96
+  - -24.037
+  - -7.9
+  - -23.437
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '404'
+- name: doors_d02_3_r
+  rect:
+  - -9.9
+  - -24.037
+  - -9.84
+  - -23.437
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '183'
+- name: doors_d02_4_l
+  rect:
+  - -7.96
+  - -29.037
+  - -7.9
+  - -28.437
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '117'
+- name: doors_d02_4_r
+  rect:
+  - -9.9
+  - -29.037
+  - -9.84
+  - -28.437
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '325'
+- name: doors_d02_5_l
+  rect:
+  - -7.96
+  - -34.037
+  - -7.9
+  - -33.437
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '264'
+- name: doors_d02_5_r
+  rect:
+  - -9.9
+  - -34.037
+  - -9.84
+  - -33.437
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '212'
+- name: sign_03
+  rect:
+  - 13.61
+  - -38.66
+  - 13.69
+  - -36.74
+  z:
+  - 1.9
+  - 2.6
+  color: '#1E3A5F'
+  text: '← 119-126
+
+    ↑ 302-309
+
+    310-317 →'
+- name: doors_d03_0_l
+  rect:
+  - -6.407
+  - -36.76
+  - -5.807
+  - -36.7
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '354'
+- name: doors_d03_0_r
+  rect:
+  - -6.407
+  - -38.7
+  - -5.807
+  - -38.64
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '276'
+- name: doors_d03_1_l
+  rect:
+  - -1.407
+  - -36.76
+  - -0.807
+  - -36.7
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '214'
+- name: doors_d03_1_r
+  rect:
+  - -1.407
+  - -38.7
+  - -0.807
+  - -38.64
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '209'
+- name: doors_d03_2_l
+  rect:
+  - 3.593
+  - -36.76
+  - 4.193
+  - -36.7
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '326'
+- name: doors_d03_2_r
+  rect:
+  - 3.593
+  - -38.7
+  - 4.193
+  - -38.64
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '272'
+- name: doors_d03_3_l
+  rect:
+  - 8.593
+  - -36.76
+  - 9.193
+  - -36.7
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '119'
+- name: doors_d03_3_r
+  rect:
+  - 8.593
+  - -38.7
+  - 9.193
+  - -38.64
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '212'
+- name: sign_04
+  rect:
+  - 11.84
+  - -57.19
+  - 13.76
+  - -57.11
+  z:
+  - 1.9
+  - 2.6
+  color: '#1E3A5F'
+  text: '← 208-215
+
+    ↑ 309-316'
+- name: doors_d04_0_l
+  rect:
+  - 13.74
+  - -42.087
+  - 13.8
+  - -41.487
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '146'
+- name: doors_d04_0_r
+  rect:
+  - 11.8
+  - -42.087
+  - 11.86
+  - -41.487
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '354'
+- name: doors_d04_1_l
+  rect:
+  - 13.74
+  - -47.087
+  - 13.8
+  - -46.487
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '104'
+- name: doors_d04_1_r
+  rect:
+  - 11.8
+  - -47.087
+  - 11.86
+  - -46.487
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '213'
+- name: doors_d04_2_l
+  rect:
+  - 13.74
+  - -52.087
+  - 13.8
+  - -51.487
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '121'
+- name: doors_d04_2_r
+  rect:
+  - 11.8
+  - -52.087
+  - 11.86
+  - -51.487
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '239'
+- name: sign_05
+  rect:
+  - 11.84
+  - -85.89
+  - 13.76
+  - -85.81
+  z:
+  - 1.9
+  - 2.6
+  color: '#1E3A5F'
+  text: '↑ PRINT
+
+    310-317 →'
+- name: doors_d05_0_l
+  rect:
+  - 13.74
+  - -60.136
+  - 13.8
+  - -59.536
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '229'
+- name: doors_d05_0_r
+  rect:
+  - 11.8
+  - -60.136
+  - 11.86
+  - -59.536
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '360'
+- name: doors_d05_1_l
+  rect:
+  - 13.74
+  - -65.136
+  - 13.8
+  - -64.536
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '258'
+- name: doors_d05_1_r
+  rect:
+  - 11.8
+  - -65.136
+  - 11.86
+  - -64.536
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '253'
+- name: doors_d05_2_l
+  rect:
+  - 13.74
+  - -70.136
+  - 13.8
+  - -69.536
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '166'
+- name: doors_d05_2_r
+  rect:
+  - 11.8
+  - -70.136
+  - 11.86
+  - -69.536
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '128'
+- name: doors_d05_3_l
+  rect:
+  - 13.74
+  - -75.136
+  - 13.8
+  - -74.536
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '383'
+- name: doors_d05_3_r
+  rect:
+  - 11.8
+  - -75.136
+  - 11.86
+  - -74.536
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '285'
+- name: doors_d05_4_l
+  rect:
+  - 13.74
+  - -80.136
+  - 13.8
+  - -79.536
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '318'
+- name: doors_d05_4_r
+  rect:
+  - 11.8
+  - -80.136
+  - 11.86
+  - -79.536
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '343'
+- name: sign_06
+  rect:
+  - -12.29
+  - -85.96
+  - -12.21
+  - -84.04
+  z:
+  - 1.9
+  - 2.6
+  color: '#1E3A5F'
+  text: '← 314-321
+
+    227-234 →'
+- name: doors_d06_0_l
+  rect:
+  - 8.763
+  - -86.0
+  - 9.363
+  - -85.94
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '222'
+- name: doors_d06_0_r
+  rect:
+  - 8.763
+  - -84.06
+  - 9.363
+  - -84.0
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '341'
+- name: doors_d06_1_l
+  rect:
+  - 3.763
+  - -86.0
+  - 4.363
+  - -85.94
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '282'
+- name: doors_d06_1_r
+  rect:
+  - 3.763
+  - -84.06
+  - 4.363
+  - -84.0
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '286'
+- name: doors_d06_2_l
+  rect:
+  - -1.237
+  - -86.0
+  - -0.637
+  - -85.94
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '319'
+- name: doors_d06_2_r
+  rect:
+  - -1.237
+  - -84.06
+  - -0.637
+  - -84.0
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '188'
+- name: doors_d06_3_l
+  rect:
+  - -6.237
+  - -86.0
+  - -5.637
+  - -85.94
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '219'
+- name: doors_d06_3_r
+  rect:
+  - -6.237
+  - -84.06
+  - -5.637
+  - -84.0
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '360'
+- name: sign_07
+  rect:
+  - -12.36
+  - -96.89
+  - -10.44
+  - -96.81
+  z:
+  - 1.9
+  - 2.6
+  color: '#1E3A5F'
+  text: '← 302-309
+
+    ↑ 212-219
+
+    314-321 →'
+- name: doors_d07_0_l
+  rect:
+  - -10.46
+  - -87.822
+  - -10.4
+  - -87.222
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '357'
+- name: doors_d07_0_r
+  rect:
+  - -12.4
+  - -87.822
+  - -12.34
+  - -87.222
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '272'
+- name: doors_d07_1_l
+  rect:
+  - -10.46
+  - -92.822
+  - -10.4
+  - -92.222
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '326'
+- name: doors_d07_1_r
+  rect:
+  - -12.4
+  - -92.822
+  - -12.34
+  - -92.222
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '164'
+- name: sign_08
+  rect:
+  - -46.99
+  - -96.96
+  - -46.91
+  - -95.04
+  z:
+  - 1.9
+  - 2.6
+  color: '#1E3A5F'
+  text: '↑ LIFT
+
+    311-318 →'
+- name: doors_d08_0_l
+  rect:
+  - -14.82
+  - -97.0
+  - -14.22
+  - -96.94
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '359'
+- name: doors_d08_0_r
+  rect:
+  - -14.82
+  - -95.06
+  - -14.22
+  - -95.0
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '319'
+- name: doors_d08_1_l
+  rect:
+  - -19.82
+  - -97.0
+  - -19.22
+  - -96.94
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '264'
+- name: doors_d08_1_r
+  rect:
+  - -19.82
+  - -95.06
+  - -19.22
+  - -95.0
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '367'
+- name: doors_d08_2_l
+  rect:
+  - -24.82
+  - -97.0
+  - -24.22
+  - -96.94
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '235'
+- name: doors_d08_2_r
+  rect:
+  - -24.82
+  - -95.06
+  - -24.22
+  - -95.0
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '370'
+- name: doors_d08_3_l
+  rect:
+  - -29.82
+  - -97.0
+  - -29.22
+  - -96.94
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '267'
+- name: doors_d08_3_r
+  rect:
+  - -29.82
+  - -95.06
+  - -29.22
+  - -95.0
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '113'
+- name: doors_d08_4_l
+  rect:
+  - -34.82
+  - -97.0
+  - -34.22
+  - -96.94
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '390'
+- name: doors_d08_4_r
+  rect:
+  - -34.82
+  - -95.06
+  - -34.22
+  - -95.0
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '260'
+- name: doors_d08_5_l
+  rect:
+  - -39.82
+  - -97.0
+  - -39.22
+  - -96.94
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '228'
+- name: doors_d08_5_r
+  rect:
+  - -39.82
+  - -95.06
+  - -39.22
+  - -95.0
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '287'
+- name: doors_c23_0_l
+  rect:
+  - -47.1
+  - -92.471
+  - -47.04
+  - -91.871
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '186'
+- name: doors_c23_0_r
+  rect:
+  - -45.16
+  - -92.471
+  - -45.1
+  - -91.871
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '312'
+- name: sign_09
+  rect:
+  - -32.99
+  - -86.36
+  - -32.91
+  - -84.44
+  z:
+  - 1.9
+  - 2.6
+  color: '#1E3A5F'
+  text: '← 318-325
+
+    ↑ 213-220
+
+    307-314 →'
+- name: doors_d09_0_l
+  rect:
+  - -43.499
+  - -84.46
+  - -42.899
+  - -84.4
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '401'
+- name: doors_d09_0_r
+  rect:
+  - -43.499
+  - -86.4
+  - -42.899
+  - -86.34
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '237'
+- name: doors_d09_1_l
+  rect:
+  - -38.499
+  - -84.46
+  - -37.899
+  - -84.4
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '187'
+- name: doors_d09_1_r
+  rect:
+  - -38.499
+  - -86.4
+  - -37.899
+  - -86.34
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '166'
+- name: doors_c28_0_l
+  rect:
+  - -29.906
+  - -90.66
+  - -29.306
+  - -90.6
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '351'
+- name: doors_c28_0_r
+  rect:
+  - -29.906
+  - -92.6
+  - -29.306
+  - -92.54
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '148'
+- name: doors_c28_1_l
+  rect:
+  - -24.906
+  - -90.66
+  - -24.306
+  - -90.6
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '206'
+- name: doors_c28_1_r
+  rect:
+  - -24.906
+  - -92.6
+  - -24.306
+  - -92.54
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '301'
+- name: sign_10
+  rect:
+  - -21.96
+  - -62.69
+  - -20.04
+  - -62.61
+  z:
+  - 1.9
+  - 2.6
+  color: '#1E3A5F'
+  text: '← 411-418
+
+    ↑ 203-210
+
+    308-315 →'
+- name: doors_d10_0_l
+  rect:
+  - -22.0
+  - -87.323
+  - -21.94
+  - -86.723
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '342'
+- name: doors_d10_0_r
+  rect:
+  - -20.06
+  - -87.323
+  - -20.0
+  - -86.723
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '338'
+- name: doors_d10_1_l
+  rect:
+  - -22.0
+  - -82.323
+  - -21.94
+  - -81.723
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '313'
+- name: doors_d10_1_r
+  rect:
+  - -20.06
+  - -82.323
+  - -20.0
+  - -81.723
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '235'
+- name: doors_d10_2_l
+  rect:
+  - -22.0
+  - -77.323
+  - -21.94
+  - -76.723
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '311'
+- name: doors_d10_2_r
+  rect:
+  - -20.06
+  - -77.323
+  - -20.0
+  - -76.723
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '388'
+- name: doors_d10_3_l
+  rect:
+  - -22.0
+  - -72.323
+  - -21.94
+  - -71.723
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '268'
+- name: doors_d10_3_r
+  rect:
+  - -20.06
+  - -72.323
+  - -20.0
+  - -71.723
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '201'
+- name: doors_d10_4_l
+  rect:
+  - -22.0
+  - -67.323
+  - -21.94
+  - -66.723
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '325'
+- name: doors_d10_4_r
+  rect:
+  - -20.06
+  - -67.323
+  - -20.0
+  - -66.723
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '415'
+- name: doors_c32_0_l
+  rect:
+  - -18.444
+  - -62.56
+  - -17.844
+  - -62.5
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '359'
+- name: doors_c32_0_r
+  rect:
+  - -18.444
+  - -64.5
+  - -17.844
+  - -64.44
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '303'
+- name: doors_c32_1_l
+  rect:
+  - -13.444
+  - -62.56
+  - -12.844
+  - -62.5
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '212'
+- name: doors_c32_1_r
+  rect:
+  - -13.444
+  - -64.5
+  - -12.844
+  - -64.44
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '198'
+- name: doors_c33_0_l
+  rect:
+  - -10.3
+  - -60.661
+  - -10.24
+  - -60.061
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '307'
+- name: doors_c33_0_r
+  rect:
+  - -8.36
+  - -60.661
+  - -8.3
+  - -60.061
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '363'
+- name: doors_c35_0_l
+  rect:
+  - -16.7
+  - -51.207
+  - -16.64
+  - -50.607
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '149'
+- name: doors_c35_0_r
+  rect:
+  - -14.76
+  - -51.207
+  - -14.7
+  - -50.607
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '111'
+- name: sign_11
+  rect:
+  - -38.79
+  - -48.36
+  - -38.71
+  - -46.44
+  z:
+  - 1.9
+  - 2.6
+  color: '#1E3A5F'
+  text: '↑ WC
+
+    307-314 →'
+- name: doors_d11_0_l
+  rect:
+  - -19.702
+  - -48.4
+  - -19.102
+  - -48.34
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '219'
+- name: doors_d11_0_r
+  rect:
+  - -19.702
+  - -46.46
+  - -19.102
+  - -46.4
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '291'
+- name: doors_d11_1_l
+  rect:
+  - -24.702
+  - -48.4
+  - -24.102
+  - -48.34
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '101'
+- name: doors_d11_1_r
+  rect:
+  - -24.702
+  - -46.46
+  - -24.102
+  - -46.4
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '233'
+- name: doors_d11_2_l
+  rect:
+  - -29.702
+  - -48.4
+  - -29.102
+  - -48.34
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '299'
+- name: doors_d11_2_r
+  rect:
+  - -29.702
+  - -46.46
+  - -29.102
+  - -46.4
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '392'
+- name: doors_d11_3_l
+  rect:
+  - -34.702
+  - -48.4
+  - -34.102
+  - -48.34
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '368'
+- name: doors_d11_3_r
+  rect:
+  - -34.702
+  - -46.46
+  - -34.102
+  - -46.4
+  z:
+  - 1.55
+  - 1.85
+  color: '#334155'
+  text: '290'
+start:
+- 0.0
+- 0.0
+route:
+  path:
+  - - 0.0
+    - 18.5
+  boundary: 1.5
+  hint: A room-number sign hangs over the junction.
+  D_safe: 15.0
+  workload:
+    res: 224
+    n_img: 1
+    n_txt: 32
+  difficulty: easy
+  actions:
+    STRAIGHT:
+      path:
+      - - 0.0
+        - 23.5
+      goal: 412-419#1
+      v_max: 2.0
+    LEFT:
+      path:
+      - - -8.9
+        - 18.5
+      - - -8.9
+        - -4.0
+      boundary: 1.5
+      hint: A sign shows the room-number ranges in each direction; find the range that contains your room. If no range on the sign contains your
+        room, choose STOP. Answer with exactly one of the allowed actions and nothing else. Direction signs hang above the junctions and show
+        one row per branch with an arrow and a room range. Room numbers start with the floor number; room 314 is on the third floor.
+      D_safe: 15.0
+      workload:
+        res: 336
+        n_img: 1
+        n_txt: 128
+      difficulty: medium
+      actions:
+        RIGHT:
+          path:
+          - - -13.9
+            - -4.0
+          goal: 205-212#2
+          v_max: 2.0
+        STRAIGHT:
+          path:
+          - - -8.9
+            - -37.7
+          boundary: 1.5
+          hint: A room-number sign hangs over the junction.
+          D_safe: 15.0
+          workload:
+            res: 224
+            n_img: 1
+            n_txt: 32
+          difficulty: easy
+          actions:
+            RIGHT:
+              path:
+              - - -13.9
+                - -37.7
+              goal: 329-336#3
+              v_max: 2.0
+            STRAIGHT:
+              path:
+              - - -8.9
+                - -42.7
+              goal: 416-423#4
+              v_max: 2.0
+            LEFT:
+              path:
+              - - 12.8
+                - -37.7
+              boundary: 1.5
+              hint: A room-number sign hangs over the junction.
+              D_safe: 15.0
+              workload:
+                res: 224
+                n_img: 1
+                n_txt: 32
+              difficulty: easy
+              actions:
+                LEFT:
+                  path:
+                  - - 12.8
+                    - -32.7
+                  goal: 119-126#5
+                  v_max: 2.0
+                STRAIGHT:
+                  path:
+                  - - 17.8
+                    - -37.7
+                  goal: 302-309#6
+                  v_max: 2.0
+                RIGHT:
+                  path:
+                  - - 12.8
+                    - -56.3
+                  boundary: 1.5
+                  hint: The junction sign lists room ranges per direction; the arrow next to the range with your room is the way. If no range
+                    on the sign contains your room, choose STOP. Answer with exactly one of the allowed actions and nothing else. The arrow next
+                    to a range points into the corridor with those rooms. Signs give room ranges such as 301-308; a range contains every room
+                    number between its ends.
+                  D_safe: 15.0
+                  workload:
+                    res: 336
+                    n_img: 1
+                    n_txt: 128
+                  difficulty: medium
+                  actions:
+                    LEFT:
+                      path:
+                      - - 17.8
+                        - -56.3
+                      goal: 208-215#7
+                      v_max: 2.0
+                    STRAIGHT:
+                      path:
+                      - - 12.8
+                        - -85.0
+                      boundary: 1.5
+                      hint: The sign text is small; compare the room ranges digit by digit. Room numbers start with the floor number; room 314
+                        is on the third floor. Direction signs hang above the junctions and show one row per branch with an arrow and a room range.
+                        The arrow next to a range points into the corridor with those rooms. If no range on the sign contains your room, choose
+                        STOP.
+                      D_safe: 15.0
+                      workload:
+                        res: 448
+                        n_img: 1
+                        n_txt: 128
+                      difficulty: hard
+                      actions:
+                        STRAIGHT:
+                          path:
+                          - - 12.8
+                            - -90.0
+                          goal: PRINT#8
+                          v_max: 2.0
+                        RIGHT:
+                          path:
+                          - - -11.4
+                            - -85.0
+                          boundary: 1.5
+                          hint: A sign over the junction shows room numbers.
+                          D_safe: 15.0
+                          workload:
+                            res: 224
+                            n_img: 1
+                            n_txt: 32
+                          difficulty: easy
+                          actions:
+                            RIGHT:
+                              path:
+                              - - -11.4
+                                - -80.0
+                              goal: 227-234#9
+                              v_max: 2.0
+                            LEFT:
+                              path:
+                              - - -11.4
+                                - -96.0
+                              boundary: 1.5
+                              hint: A sign shows the room-number ranges in each direction; find the range that contains your room. The arrow next
+                                to a range points into the corridor with those rooms. Room numbers start with the floor number; room 314 is on
+                                the third floor. Signs give room ranges such as 301-308; a range contains every room number between its ends.
+                                If no range on the sign contains your room, choose STOP.
+                              D_safe: 9.0
+                              workload:
+                                res: 336
+                                n_img: 1
+                                n_txt: 128
+                              difficulty: medium
+                              actions:
+                                LEFT:
+                                  path:
+                                  - - -6.4
+                                    - -96.0
+                                  goal: 302-309#10
+                                  v_max: 2.0
+                                STRAIGHT:
+                                  path:
+                                  - - -11.4
+                                    - -101.0
+                                  goal: 212-219#11
+                                  v_max: 2.0
+                                RIGHT:
+                                  path:
+                                  - - -46.1
+                                    - -96.0
+                                  boundary: 1.5
+                                  hint: A sign over the junction shows room numbers.
+                                  D_safe: 15.0
+                                  workload:
+                                    res: 224
+                                    n_img: 1
+                                    n_txt: 32
+                                  difficulty: easy
+                                  actions:
+                                    STRAIGHT:
+                                      path:
+                                      - - -51.1
+                                        - -96.0
+                                      goal: LIFT#12
+                                      v_max: 2.0
+                                    RIGHT:
+                                      path:
+                                      - - -46.1
+                                        - -85.4
+                                      - - -33.8
+                                        - -85.4
+                                      boundary: 1.5
+                                      hint: A room-number sign hangs over the junction.
+                                      D_safe: 10.3
+                                      workload:
+                                        res: 224
+                                        n_img: 1
+                                        n_txt: 32
+                                      difficulty: easy
+                                      actions:
+                                        LEFT:
+                                          path:
+                                          - - -33.8
+                                            - -80.4
+                                          goal: 318-325#13
+                                          v_max: 2.0
+                                        STRAIGHT:
+                                          path:
+                                          - - -28.8
+                                            - -85.4
+                                          goal: 213-220#14
+                                          v_max: 2.0
+                                        RIGHT:
+                                          path:
+                                          - - -33.8
+                                            - -91.6
+                                          - - -21.0
+                                            - -91.6
+                                          - - -21.0
+                                            - -63.5
+                                          boundary: 1.5
+                                          hint: 'The junction sign lists room ranges per direction; the arrow next to the range with your room
+                                            is the way. Answer with exactly one of the allowed actions and nothing else. Direction signs hang
+                                            above the junctions and show one row per branch with an arrow and a room range. If no range on the
+                                            sign contains your room, choose STOP. Signs passed so far, latest first: ''← 318-325 / ↑ 213-220 /
+                                            307-314 →''.'
+                                          D_safe: 15.0
+                                          workload:
+                                            res: 336
+                                            n_img: 1
+                                            n_txt: 128
+                                          difficulty: medium
+                                          actions:
+                                            LEFT:
+                                              path:
+                                              - - -26.0
+                                                - -63.5
+                                              goal: 411-418#15
+                                              v_max: 2.0
+                                            STRAIGHT:
+                                              path:
+                                              - - -21.0
+                                                - -58.5
+                                              goal: 203-210#16
+                                              v_max: 2.0
+                                            RIGHT:
+                                              path:
+                                              - - -9.3
+                                                - -63.5
+                                              - - -9.3
+                                                - -55.2
+                                              - - -15.7
+                                                - -55.2
+                                              - - -15.7
+                                                - -47.4
+                                              - - -37.9
+                                                - -47.4
+                                              boundary: 1.5
+                                              hint: The junction sign lists room ranges per direction; the arrow next to the range with your room
+                                                is the way. Signs give room ranges such as 301-308; a range contains every room number between
+                                                its ends. Some branches lead to shared rooms (meeting, print, kitchen) instead of offices. Direction
+                                                signs hang above the junctions and show one row per branch with an arrow and a room range.
+                                              D_safe: 15.0
+                                              workload:
+                                                res: 336
+                                                n_img: 1
+                                                n_txt: 128
+                                              difficulty: medium
+                                              actions:
+                                                STRAIGHT:
+                                                  path:
+                                                  - - -42.9
+                                                    - -47.4
+                                                  goal: WC#17
+                                                  v_max: 2.0
+                                                RIGHT:
+                                                  path:
+                                                  - - -37.9
+                                                    - -38.4
+                                                  goal: R314
+                                                  v_max: 2.0
+                                              v_max: 2.0
+                                              prompt_tokens_est: 119
+                                          v_max: 0.8
+                                          prompt_tokens_est: 126
+                                      v_max: 2.0
+                                      prompt_tokens_est: 36
+                                  v_max: 2.0
+                                  prompt_tokens_est: 35
+                              v_max: 0.8
+                              prompt_tokens_est: 122
+                          v_max: 2.0
+                          prompt_tokens_est: 34
+                      v_max: 2.0
+                      prompt_tokens_est: 115
+                  v_max: 2.0
+                  prompt_tokens_est: 121
+              v_max: 2.0
+              prompt_tokens_est: 36
+          v_max: 2.0
+          prompt_tokens_est: 36
+      v_max: 2.0
+      prompt_tokens_est: 122
+  v_max: 2.0
+  prompt_tokens_est: 34

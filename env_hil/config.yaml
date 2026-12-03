@@ -1,0 +1,72 @@
+# Environment parameters (section 2.3). Initial suggestions, NOT validated experiment settings:
+# in particular 3 m/s is fast for most indoor robots; set the speed range and robot limits from the
+# real platform's dynamics. Override any key on the command line: --set robot.v_wheel_max=1.5
+# and sweep any list: --sweep D_safe=4,6,8,10,15 speed=0.5:3:0.5
+
+corridor_width: 2.0           # [m] 2-4; scenario geometry scales with it (`w` in the scenario YAMLs)
+D_safe: 5.0                   # [m] safe decision distance: VLM trigger -> decision boundary (`D`)
+speed: 1.0                    # [m/s] cruise speed
+sweep_defaults:               # the suggested grid, for reference / --sweep KEY (no values)
+  corridor_width: [2, 3, 4]
+  D_safe: [4, 6, 8, 10, 15]
+  speed: [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
+  camera.n_img: [1, 2, 4]
+  camera.res: [224, 336, 448, 672]
+  policy.name: [Gov-Fixed, Max-Fixed, Max-Adaptive, DVFS-Fixed, Decoupled, EnVE, Oracle]
+
+camera:                       # front RGB camera
+  res: 448                    # image width [px]; height = 3/4 width (224x168 ... 672x504, as measured)
+  n_img: 1                    # images per query: the last n_img camera frames
+  fov_deg: 90
+  height: 1.0                 # [m]
+  hz: 10
+
+lidar:                        # 2-D LiDAR (clearance log, collision guard)
+  beams: 360
+  range: 12.0                 # [m]
+  height: 0.3                 # [m] scan plane: hanging signs are not seen
+  hz: 10
+
+robot:                        # differential drive
+  model: diff_drive
+  track: 0.4                  # wheel separation [m]
+  v_wheel_max: 3.0            # [m/s] per wheel: v + |w| track/2 <= v_wheel_max
+  a_max: 2.0                  # [m/s^2] acceleration / braking
+  a_lat_max: 1.5              # [m/s^2] lateral acceleration in turns
+  v_turn: 0.8                 # [m/s] speed at a 90-degree corner of the route
+  t_act: 0.05                 # [s] actuation delay (commands apply t_act later)
+  margin: 0.5                 # [m] stop this far before a decision boundary
+  radius: 0.25                # [m] footprint for collision checks
+  mech: [0.10893, 1.14005, 1.1625]   # P_mech(v) = c3 v^3 + c1 v + c0 [W] (exps/mech_energy.py)
+
+rates:
+  physics_hz: 60
+  control_hz: 20
+rtf: 1.0                      # real-time factor, --realtime only (VLM runs in parallel, wall-clock paced)
+
+actions: [LEFT, RIGHT, STRAIGHT, STOP]   # navigation actions; STOP is allowed at every decision
+vlm:
+  backend: trace              # trace (replay data/; answers = ground truth, for energy statistics only) |
+                              # local (local VLM reads the frames, trace timing) | jetson (all on the board) |
+                              # remote (VLM on the board via env_hil/vlm_server.py, simulator on this PC)
+  url: http://192.168.55.1:8765   # remote: VLM server on the Jetson (USB device mode address by default)
+  timeout: 60                 # remote: seconds per request
+  local_model: Qwen/Qwen2.5-VL-3B-Instruct   # local backend: HF id or path
+  local_device: auto          # auto (GPU if torch supports it, else CPU) | cuda | cpu
+  cpu: 1984                   # [MHz]; cpu = gpu = 0 -> stock governors
+  gpu: 918
+  n_act: 8                    # output tokens needed before the robot can act
+  n_txt: 32                   # trace: prompt length of the measured request
+  p_wrong: 0.0                # trace: probability of a wrong action
+  seed: 0
+  question: "{instruction} {hint} Choose the next navigation action: {actions}. Answer with one word."
+
+policy:                       # joint GPU-clock / speed policy per decision (methods/, env_hil/policy.py)
+  name: none                  # none (config speed + vlm.cpu/gpu) | Gov-Fixed | Max-Fixed | Max-Adaptive |
+                              # DVFS-Fixed | Decoupled | EnVE | Oracle; fixed-speed ones use `speed`
+  cpu: 576                    # [MHz] fixed CPU clock of the policies
+  v_min: 0.5                  # [m/s] policy speed range
+  v_max: 3.0
+  D_seg: 0                    # [m] segment length planned for; <= 0: route length to the next decision
+  constraint: braking         # braking (the robot's stop rule) | paper (v L <= D_safe)
+  q: 1.0                      # latency quantile planned with (1 = slowest measured repetition)

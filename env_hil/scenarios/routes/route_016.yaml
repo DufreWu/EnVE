@@ -1,0 +1,898 @@
+name: Route 016
+order: 116
+usd: scenes/routes/route_016.usda
+description: 'generated random route: 14 decisions, corridor width 2.0 m'
+instruction: Go to the LAB.
+wall_h: 2.8
+target: LAB
+generator:
+  profile: random
+  sub_seed: 16000
+  corridor_width: 2.0
+  decisions: 14
+  v_cap: null
+  seed: 16
+  rejected: 0
+  events:
+  - 10
+  - 20
+  warnings: 14
+  profile_file: random.yaml
+  profile_cfg:
+    title: Route
+    stem: route
+    events:
+    - 10
+    - 20
+    corridor_width: null
+    wall_h: 2.8
+    legs:
+    - - 6
+      - 10
+      - 0.3
+    - - 10
+      - 20
+      - 0.4
+    - - 20
+      - 32
+      - 0.3
+    corner_leg:
+    - 4
+    - 14
+    p_corner: 0.25
+    p_cross: 0.35
+    dsafe_min: 2.0
+    dsafe_max: 15.0
+    v_cap: null
+    p_slow: 0.2
+    v_slow: 0.8
+    target: LAB
+    instruction: Go to the LAB.
+    labels:
+      style: decoys
+      decoys:
+      - OFFICE
+      - STORE
+      - LIFT
+      - WC
+      - KITCHEN
+      - ARCHIVE
+      - SERVER
+      - MEETING
+      - PRINT
+      - EXIT
+    sign_color: '#1F7A4D'
+    decor: null
+    classes:
+      easy:
+        p: 0.4
+        res: 224
+        n_img: 1
+        n_txt: 32
+        hints:
+        - A direction sign hangs over the junction.
+        - There is a sign above the junction.
+      medium:
+        p: 0.35
+        res: 448
+        n_img: 1
+        n_txt: 128
+        hints:
+        - A direction sign with several destinations hangs over the junction; read the destination names carefully.
+        - The sign over the junction lists one destination per direction; match it with your destination.
+      hard:
+        p: 0.25
+        res: 448
+        n_img: 4
+        n_txt: 512
+        clutter: true
+        hints:
+        - The junction is cluttered with boxes and the sign is partly hidden; use the recent camera frames to find the sign for your destination.
+        - Boxes stand in the junction and may hide part of the sign; the images are the last camera frames, oldest first.
+    context:
+    - The building has long corridors with junctions; every junction has a sign that names the destination down each branch.
+    - Wrong branches are short dead ends, so a wrong choice costs time and energy.
+    - If no sign names your destination, choose STOP.
+    - Keep to the corridor and do not turn into a branch whose sign names a different place.
+    - Destinations on the signs are departments or rooms of the building; your destination is the LAB.
+    - A sign can list one, two or three destinations, one per branch, each with an arrow.
+    - The arrow next to a destination points into the branch that leads there.
+    - Destinations that are not the LAB lead to dead ends for this task.
+    - Signs hang above the junction, about two metres above the floor, facing the corridor you come from.
+    - The camera frames are taken while the robot drives towards the junction, so the sign grows from frame to frame.
+    - The answer is used to steer the robot before it reaches the junction, so answer as soon as the sign is clear.
+    - Answer with exactly one of the allowed actions and nothing else.
+free:
+- - -1.0
+  - -1.0
+  - 1.0
+  - 18.9
+- - -6.0
+  - 16.9
+  - 1.0
+  - 18.9
+- - -1.0
+  - 16.9
+  - 1.0
+  - 23.9
+- - -1.0
+  - 16.9
+  - 15.5
+  - 18.9
+- - 13.5
+  - 16.9
+  - 15.5
+  - 23.9
+- - 13.5
+  - 16.9
+  - 20.5
+  - 18.9
+- - 13.5
+  - 10.2
+  - 15.5
+  - 18.9
+- - 13.5
+  - 10.2
+  - 20.5
+  - 12.2
+- - 13.5
+  - -6.6
+  - 15.5
+  - 12.2
+- - 8.5
+  - -6.6
+  - 15.5
+  - -4.6
+- - 13.5
+  - -6.6
+  - 46.6
+  - -4.6
+- - 44.6
+  - -11.6
+  - 46.6
+  - -4.6
+- - 44.6
+  - -6.6
+  - 51.6
+  - -4.6
+- - 44.6
+  - -6.6
+  - 46.6
+  - 3.8
+- - 44.6
+  - 1.8
+  - 78.2
+  - 3.8
+- - 76.2
+  - -3.2
+  - 78.2
+  - 3.8
+- - 76.2
+  - 1.8
+  - 83.2
+  - 3.8
+- - 76.2
+  - 1.8
+  - 78.2
+  - 17.3
+- - 76.2
+  - 15.3
+  - 83.2
+  - 17.3
+- - 76.2
+  - 15.3
+  - 78.2
+  - 22.3
+- - 68.5
+  - 15.3
+  - 78.2
+  - 17.3
+- - 68.5
+  - 10.3
+  - 70.5
+  - 17.3
+- - 68.5
+  - 15.3
+  - 70.5
+  - 22.3
+- - 44.1
+  - 15.3
+  - 70.5
+  - 17.3
+- - 44.1
+  - 15.3
+  - 46.1
+  - 22.3
+- - 35.3
+  - 15.3
+  - 46.1
+  - 17.3
+- - 35.3
+  - 10.3
+  - 37.3
+  - 17.3
+- - 28.4
+  - 15.3
+  - 37.3
+  - 17.3
+- - 28.4
+  - 15.3
+  - 30.4
+  - 22.3
+- - 22.2
+  - 15.3
+  - 30.4
+  - 17.3
+- - 22.2
+  - 10.3
+  - 24.2
+  - 17.3
+- - 22.2
+  - 15.3
+  - 24.2
+  - 33.6
+- - 22.2
+  - 31.6
+  - 29.2
+  - 33.6
+- - 9.1
+  - 31.6
+  - 24.2
+  - 33.6
+- - 9.1
+  - 26.6
+  - 11.1
+  - 33.6
+- - 4.1
+  - 31.6
+  - 11.1
+  - 33.6
+- - 9.1
+  - 31.6
+  - 11.1
+  - 41.6
+- - 8.1
+  - 38.6
+  - 12.1
+  - 44.6
+objects:
+- name: sign_00
+  rect:
+  - -0.96
+  - 18.71
+  - 0.96
+  - 18.79
+  z:
+  - 1.9
+  - 2.6
+  color: '#1F7A4D'
+  text: '← MEETING
+
+    ↑ KITCHEN
+
+    LAB →'
+- name: box_00_l
+  rect:
+  - -0.92
+  - 16.08
+  - -0.48
+  - 16.52
+  z:
+  - 0.0
+  - 1.1080539966320992
+  color: '#B45309'
+- name: box_00_r
+  rect:
+  - 0.48
+  - 16.08
+  - 0.92
+  - 16.52
+  z:
+  - 0.0
+  - 0.7190923002966909
+  color: '#B45309'
+- name: sign_01
+  rect:
+  - 15.31
+  - 16.94
+  - 15.39
+  - 18.86
+  z:
+  - 1.9
+  - 2.6
+  color: '#1F7A4D'
+  text: '← LIFT
+
+    ↑ STORE
+
+    LAB →'
+- name: sign_02
+  rect:
+  - 13.54
+  - 10.31
+  - 15.46
+  - 10.39
+  z:
+  - 1.9
+  - 2.6
+  color: '#1F7A4D'
+  text: '← PRINT
+
+    ↑ LAB'
+- name: box_02_l
+  rect:
+  - 14.98
+  - 12.58
+  - 15.42
+  - 13.02
+  z:
+  - 0.0
+  - 1.0435885988692675
+  color: '#B45309'
+- name: box_02_r
+  rect:
+  - 13.58
+  - 12.58
+  - 14.02
+  - 13.02
+  z:
+  - 0.0
+  - 1.1937342697207276
+  color: '#B45309'
+- name: sign_03
+  rect:
+  - 13.54
+  - -6.49
+  - 15.46
+  - -6.41
+  z:
+  - 1.9
+  - 2.6
+  color: '#1F7A4D'
+  text: '← LAB
+
+    PRINT →'
+- name: sign_04
+  rect:
+  - 46.41
+  - -6.56
+  - 46.49
+  - -4.64
+  z:
+  - 1.9
+  - 2.6
+  color: '#1F7A4D'
+  text: '← LAB
+
+    ↑ ARCHIVE
+
+    LIFT →'
+- name: sign_05
+  rect:
+  - 78.01
+  - 1.84
+  - 78.09
+  - 3.76
+  z:
+  - 1.9
+  - 2.6
+  color: '#1F7A4D'
+  text: '← LAB
+
+    ↑ ARCHIVE
+
+    MEETING →'
+- name: box_05_l
+  rect:
+  - 75.38
+  - 3.28
+  - 75.82
+  - 3.72
+  z:
+  - 0.0
+  - 0.9764124385167154
+  color: '#B45309'
+- name: box_05_r
+  rect:
+  - 75.38
+  - 1.88
+  - 75.82
+  - 2.32
+  z:
+  - 0.0
+  - 1.254216644565165
+  color: '#B45309'
+- name: sign_06
+  rect:
+  - 76.24
+  - 17.11
+  - 78.16
+  - 17.19
+  z:
+  - 1.9
+  - 2.6
+  color: '#1F7A4D'
+  text: '← LAB
+
+    ↑ KITCHEN
+
+    SERVER →'
+- name: sign_07
+  rect:
+  - 68.61
+  - 15.34
+  - 68.69
+  - 17.26
+  z:
+  - 1.9
+  - 2.6
+  color: '#1F7A4D'
+  text: '← ARCHIVE
+
+    ↑ LAB
+
+    STORE →'
+- name: sign_08
+  rect:
+  - 44.21
+  - 15.34
+  - 44.29
+  - 17.26
+  z:
+  - 1.9
+  - 2.6
+  color: '#1F7A4D'
+  text: '↑ LAB
+
+    STORE →'
+- name: sign_09
+  rect:
+  - 35.41
+  - 15.34
+  - 35.49
+  - 17.26
+  z:
+  - 1.9
+  - 2.6
+  color: '#1F7A4D'
+  text: '← EXIT
+
+    ↑ LAB'
+- name: sign_10
+  rect:
+  - 28.51
+  - 15.34
+  - 28.59
+  - 17.26
+  z:
+  - 1.9
+  - 2.6
+  color: '#1F7A4D'
+  text: '↑ LAB
+
+    WC →'
+- name: sign_11
+  rect:
+  - 22.31
+  - 15.34
+  - 22.39
+  - 17.26
+  z:
+  - 1.9
+  - 2.6
+  color: '#1F7A4D'
+  text: '← EXIT
+
+    LAB →'
+- name: sign_12
+  rect:
+  - 22.24
+  - 33.41
+  - 24.16
+  - 33.49
+  z:
+  - 1.9
+  - 2.6
+  color: '#1F7A4D'
+  text: '← LAB
+
+    SERVER →'
+- name: box_12_l
+  rect:
+  - 22.28
+  - 30.78
+  - 22.72
+  - 31.22
+  z:
+  - 0.0
+  - 0.8676959404461604
+  color: '#B45309'
+- name: box_12_r
+  rect:
+  - 23.68
+  - 30.78
+  - 24.12
+  - 31.22
+  z:
+  - 0.0
+  - 1.0953427870221264
+  color: '#B45309'
+- name: sign_13
+  rect:
+  - 9.21
+  - 31.64
+  - 9.29
+  - 33.56
+  z:
+  - 1.9
+  - 2.6
+  color: '#1F7A4D'
+  text: '← SERVER
+
+    ↑ OFFICE
+
+    LAB →'
+start:
+- 0.0
+- 0.0
+route:
+  path:
+  - - 0.0
+    - 17.9
+  boundary: 1.5
+  hint: The junction is cluttered with boxes and the sign is partly hidden; use the recent camera frames to find the sign for your destination.
+    Signs hang above the junction, about two metres above the floor, facing the corridor you come from. Destinations that are not the LAB lead
+    to dead ends for this task. The building has long corridors with junctions; every junction has a sign that names the destination down each
+    branch. The camera frames are taken while the robot drives towards the junction, so the sign grows from frame to frame. The arrow next to
+    a destination points into the branch that leads there. If no sign names your destination, choose STOP. Keep to the corridor and do not turn
+    into a branch whose sign names a different place. Wrong branches are short dead ends, so a wrong choice costs time and energy. The answer
+    is used to steer the robot before it reaches the junction, so answer as soon as the sign is clear. Answer with exactly one of the allowed
+    actions and nothing else. Destinations on the signs are departments or rooms of the building; your destination is the LAB. A sign can list
+    one, two or three destinations, one per branch, each with an arrow.
+  D_safe: 15.0
+  workload:
+    res: 448
+    n_img: 4
+    n_txt: 512
+  difficulty: hard
+  actions:
+    LEFT:
+      path:
+      - - -5.0
+        - 17.9
+      goal: MEETING#1
+    STRAIGHT:
+      path:
+      - - 0.0
+        - 22.9
+      goal: KITCHEN#2
+    RIGHT:
+      path:
+      - - 14.5
+        - 17.9
+      boundary: 1.5
+      hint: A direction sign hangs over the junction.
+      D_safe: 12.5
+      workload:
+        res: 224
+        n_img: 1
+        n_txt: 32
+      difficulty: easy
+      actions:
+        LEFT:
+          path:
+          - - 14.5
+            - 22.9
+          goal: LIFT#3
+        STRAIGHT:
+          path:
+          - - 19.5
+            - 17.9
+          goal: STORE#4
+        RIGHT:
+          path:
+          - - 14.5
+            - 11.2
+          boundary: 1.5
+          hint: 'The junction is cluttered with boxes and the sign is partly hidden; use the recent camera frames to find the sign for your destination.
+            If no sign names your destination, choose STOP. A sign can list one, two or three destinations, one per branch, each with an arrow.
+            Keep to the corridor and do not turn into a branch whose sign names a different place. Destinations on the signs are departments or
+            rooms of the building; your destination is the LAB. Destinations that are not the LAB lead to dead ends for this task. The arrow next
+            to a destination points into the branch that leads there. Answer with exactly one of the allowed actions and nothing else. Signs hang
+            above the junction, about two metres above the floor, facing the corridor you come from. Wrong branches are short dead ends, so a
+            wrong choice costs time and energy. The camera frames are taken while the robot drives towards the junction, so the sign grows from
+            frame to frame. The building has long corridors with junctions; every junction has a sign that names the destination down each branch.
+            The answer is used to steer the robot before it reaches the junction, so answer as soon as the sign is clear. Signs passed so far,
+            latest first: ''← LIFT / ↑ STORE / LAB →''; ''← MEETING / ↑ KITCHEN / LAB →''.'
+          D_safe: 4.7
+          workload:
+            res: 448
+            n_img: 4
+            n_txt: 512
+          difficulty: hard
+          actions:
+            LEFT:
+              path:
+              - - 19.5
+                - 11.2
+              goal: PRINT#5
+            STRAIGHT:
+              path:
+              - - 14.5
+                - -5.6
+              boundary: 1.5
+              hint: A direction sign hangs over the junction.
+              D_safe: 14.8
+              workload:
+                res: 224
+                n_img: 1
+                n_txt: 32
+              difficulty: easy
+              actions:
+                RIGHT:
+                  path:
+                  - - 9.5
+                    - -5.6
+                  goal: PRINT#6
+                LEFT:
+                  path:
+                  - - 45.6
+                    - -5.6
+                  boundary: 1.5
+                  hint: 'A direction sign with several destinations hangs over the junction; read the destination names carefully. A sign can
+                    list one, two or three destinations, one per branch, each with an arrow. Wrong branches are short dead ends, so a wrong choice
+                    costs time and energy. If no sign names your destination, choose STOP. Signs passed so far, latest first: ''← LAB / PRINT
+                    →''; ''← PRINT / ↑ LAB''; ''← LIFT / ↑ STORE / LAB →''.'
+                  D_safe: 15.0
+                  workload:
+                    res: 448
+                    n_img: 1
+                    n_txt: 128
+                  difficulty: medium
+                  actions:
+                    RIGHT:
+                      path:
+                      - - 45.6
+                        - -10.6
+                      goal: LIFT#7
+                    STRAIGHT:
+                      path:
+                      - - 50.6
+                        - -5.6
+                      goal: ARCHIVE#8
+                    LEFT:
+                      path:
+                      - - 45.6
+                        - 2.8
+                      - - 77.2
+                        - 2.8
+                      boundary: 1.5
+                      hint: 'Boxes stand in the junction and may hide part of the sign; the images are the last camera frames, oldest first. Destinations
+                        on the signs are departments or rooms of the building; your destination is the LAB. A sign can list one, two or three
+                        destinations, one per branch, each with an arrow. Destinations that are not the LAB lead to dead ends for this task. The
+                        answer is used to steer the robot before it reaches the junction, so answer as soon as the sign is clear. The camera frames
+                        are taken while the robot drives towards the junction, so the sign grows from frame to frame. Answer with exactly one
+                        of the allowed actions and nothing else. Wrong branches are short dead ends, so a wrong choice costs time and energy.
+                        The building has long corridors with junctions; every junction has a sign that names the destination down each branch.
+                        Keep to the corridor and do not turn into a branch whose sign names a different place. If no sign names your destination,
+                        choose STOP. Signs hang above the junction, about two metres above the floor, facing the corridor you come from. The arrow
+                        next to a destination points into the branch that leads there. Signs passed so far, latest first: ''← LAB / ↑ ARCHIVE
+                        / LIFT →''; ''← LAB / PRINT →''; ''← PRINT / ↑ LAB''; ''← LIFT / ↑ STORE / LAB →''; ''← MEETING / ↑ KITCHEN / LAB →''.'
+                      D_safe: 15.0
+                      workload:
+                        res: 448
+                        n_img: 4
+                        n_txt: 512
+                      difficulty: hard
+                      actions:
+                        RIGHT:
+                          path:
+                          - - 77.2
+                            - -2.2
+                          goal: MEETING#9
+                        STRAIGHT:
+                          path:
+                          - - 82.2
+                            - 2.8
+                          goal: ARCHIVE#10
+                        LEFT:
+                          path:
+                          - - 77.2
+                            - 16.3
+                          boundary: 1.5
+                          hint: There is a sign above the junction.
+                          D_safe: 11.5
+                          workload:
+                            res: 224
+                            n_img: 1
+                            n_txt: 32
+                          difficulty: easy
+                          actions:
+                            RIGHT:
+                              path:
+                              - - 82.2
+                                - 16.3
+                              goal: SERVER#11
+                            STRAIGHT:
+                              path:
+                              - - 77.2
+                                - 21.3
+                              goal: KITCHEN#12
+                            LEFT:
+                              path:
+                              - - 69.5
+                                - 16.3
+                              boundary: 1.5
+                              hint: There is a sign above the junction.
+                              D_safe: 5.7
+                              workload:
+                                res: 224
+                                n_img: 1
+                                n_txt: 32
+                              difficulty: easy
+                              actions:
+                                LEFT:
+                                  path:
+                                  - - 69.5
+                                    - 11.3
+                                  goal: ARCHIVE#13
+                                RIGHT:
+                                  path:
+                                  - - 69.5
+                                    - 21.3
+                                  goal: STORE#14
+                                STRAIGHT:
+                                  path:
+                                  - - 45.1
+                                    - 16.3
+                                  boundary: 1.5
+                                  hint: A direction sign with several destinations hangs over the junction; read the destination names carefully.
+                                    The arrow next to a destination points into the branch that leads there. The camera frames are taken while
+                                    the robot drives towards the junction, so the sign grows from frame to frame. Destinations on the signs are
+                                    departments or rooms of the building; your destination is the LAB.
+                                  D_safe: 15.0
+                                  workload:
+                                    res: 448
+                                    n_img: 1
+                                    n_txt: 128
+                                  difficulty: medium
+                                  actions:
+                                    RIGHT:
+                                      path:
+                                      - - 45.1
+                                        - 21.3
+                                      goal: STORE#15
+                                    STRAIGHT:
+                                      path:
+                                      - - 36.3
+                                        - 16.3
+                                      boundary: 1.5
+                                      hint: There is a sign above the junction.
+                                      D_safe: 6.8
+                                      workload:
+                                        res: 224
+                                        n_img: 1
+                                        n_txt: 32
+                                      difficulty: easy
+                                      actions:
+                                        LEFT:
+                                          path:
+                                          - - 36.3
+                                            - 11.3
+                                          goal: EXIT#16
+                                        STRAIGHT:
+                                          path:
+                                          - - 29.4
+                                            - 16.3
+                                          boundary: 1.5
+                                          hint: A direction sign hangs over the junction.
+                                          D_safe: 4.9
+                                          workload:
+                                            res: 224
+                                            n_img: 1
+                                            n_txt: 32
+                                          difficulty: easy
+                                          actions:
+                                            RIGHT:
+                                              path:
+                                              - - 29.4
+                                                - 21.3
+                                              goal: WC#17
+                                            STRAIGHT:
+                                              path:
+                                              - - 23.2
+                                                - 16.3
+                                              boundary: 1.5
+                                              hint: A direction sign hangs over the junction.
+                                              D_safe: 4.2
+                                              workload:
+                                                res: 224
+                                                n_img: 1
+                                                n_txt: 32
+                                              difficulty: easy
+                                              actions:
+                                                LEFT:
+                                                  path:
+                                                  - - 23.2
+                                                    - 11.3
+                                                  goal: EXIT#18
+                                                RIGHT:
+                                                  path:
+                                                  - - 23.2
+                                                    - 32.6
+                                                  boundary: 1.5
+                                                  hint: 'The junction is cluttered with boxes and the sign is partly hidden; use the recent camera
+                                                    frames to find the sign for your destination. Keep to the corridor and do not turn into a
+                                                    branch whose sign names a different place. Wrong branches are short dead ends, so a wrong
+                                                    choice costs time and energy. The answer is used to steer the robot before it reaches the
+                                                    junction, so answer as soon as the sign is clear. Answer with exactly one of the allowed actions
+                                                    and nothing else. The camera frames are taken while the robot drives towards the junction,
+                                                    so the sign grows from frame to frame. Destinations that are not the LAB lead to dead ends
+                                                    for this task. The arrow next to a destination points into the branch that leads there. Destinations
+                                                    on the signs are departments or rooms of the building; your destination is the LAB. A sign
+                                                    can list one, two or three destinations, one per branch, each with an arrow. If no sign names
+                                                    your destination, choose STOP. Signs hang above the junction, about two metres above the floor,
+                                                    facing the corridor you come from. The building has long corridors with junctions; every junction
+                                                    has a sign that names the destination down each branch. Signs passed so far, latest first:
+                                                    ''← EXIT / LAB →''; ''↑ LAB / WC →''; ''← EXIT / ↑ LAB''; ''↑ LAB / STORE →''; ''← ARCHIVE
+                                                    / ↑ LAB / STORE →''; ''← LAB / ↑ KITCHEN / SERVER →''; ''← LAB / ↑ ARCHIVE / MEETING →'';
+                                                    ''← LAB / ↑ ARCHIVE / LIFT →''; ''← LAB / PRINT →''; ''← PRINT / ↑ LAB''; ''← LIFT / ↑ STORE
+                                                    / LAB →''; ''← MEETING / ↑ KITCHEN / LAB →''.'
+                                                  D_safe: 14.3
+                                                  workload:
+                                                    res: 448
+                                                    n_img: 4
+                                                    n_txt: 512
+                                                  difficulty: hard
+                                                  actions:
+                                                    RIGHT:
+                                                      path:
+                                                      - - 28.2
+                                                        - 32.6
+                                                      goal: SERVER#19
+                                                    LEFT:
+                                                      path:
+                                                      - - 10.1
+                                                        - 32.6
+                                                      boundary: 1.5
+                                                      hint: A direction sign hangs over the junction.
+                                                      D_safe: 11.1
+                                                      workload:
+                                                        res: 224
+                                                        n_img: 1
+                                                        n_txt: 32
+                                                      difficulty: easy
+                                                      actions:
+                                                        LEFT:
+                                                          path:
+                                                          - - 10.1
+                                                            - 27.6
+                                                          goal: SERVER#20
+                                                        STRAIGHT:
+                                                          path:
+                                                          - - 5.1
+                                                            - 32.6
+                                                          goal: OFFICE#21
+                                                        RIGHT:
+                                                          path:
+                                                          - - 10.1
+                                                            - 41.6
+                                                          goal: LAB
+                                                      prompt_tokens_est: 36
+                                                  v_max: 0.8
+                                                  prompt_tokens_est: 399
+                                              v_max: 0.8
+                                              prompt_tokens_est: 33
+                                          prompt_tokens_est: 34
+                                      v_max: 0.8
+                                      prompt_tokens_est: 32
+                                  prompt_tokens_est: 120
+                              prompt_tokens_est: 34
+                          prompt_tokens_est: 34
+                      prompt_tokens_est: 354
+                  prompt_tokens_est: 129
+              v_max: 0.8
+              prompt_tokens_est: 33
+          prompt_tokens_est: 341
+      prompt_tokens_est: 36
+  prompt_tokens_est: 319
