@@ -14,8 +14,11 @@
 #   classes             VLM input by event difficulty: p, res, n_img, n_txt (measured prompt length the
 #                       per-event prompt is filled to), hints (one is drawn per event), clutter (boxes)
 #   context             task facts used to fill long prompts (with the earlier signs of the route)
-#   legibility_px       optional: cap D_safe so that the sign text is at least this many pixels high at the
-#                       trigger (event resolution, config camera.fov_deg); null / absent: no cap
+#   sign_z              [z0, z1] height of the direction-sign plate [m] (default 1.9-2.6)
+#   legibility_px       optional: sign text at least this many pixels high in the query's oldest frame (event
+#                       resolution, config camera.fov_deg): res_auto raises the event resolution to the smallest
+#                       measured one that reads it at the approach's D_safe, then D_safe is cut to the readable
+#                       distance; null / absent: no constraint (routes saved before 2026-12 were made without it)
 title: Office
 stem: office
 events: [10, 20]
@@ -35,6 +38,9 @@ instruction: Go to room 314.
 labels: {style: room_ranges, room: 314, extras: [MEETING, PRINT, KITCHEN, WC, LIFT]}
 sign_color: "#1E3A5F"
 decor: doors
+sign_z: [1.6, 2.7]
+legibility_px: 10
+res_auto: true
 classes:
   easy:
     p: 0.45
@@ -67,4 +73,3 @@ context:
   - If no range on the sign contains your room, choose STOP.
   - Direction signs hang above the junctions and show one row per branch with an arrow and a room range.
   - The arrow next to a range points into the corridor with those rooms.
-  - Answer with exactly one of the allowed actions and nothing else.

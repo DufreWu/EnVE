@@ -36,6 +36,7 @@ from env_hil.camera import render  # noqa: E402
 from env_hil.policy import make as make_policy  # noqa: E402
 from env_hil.scenario import Scenario  # noqa: E402
 from env_hil.sim import run_episode  # noqa: E402
+from env_hil.vlm import resolve_tokens  # noqa: E402
 from env_hil.vlm import JetsonVLM, LocalVLM, RemoteVLM, TraceVLM  # noqa: E402
 
 _VLMS = {}
@@ -43,6 +44,8 @@ _VLMS = {}
 
 def get_vlm(cfg):
     v, cam = cfg["vlm"], cfg["camera"]
+    protocol, max_new, n_act = resolve_tokens(v)
+    v = dict(v, n_act=n_act)
     key = (v["backend"], v["cpu"], v["gpu"], C.image_size(cfg), cam["n_img"], v["n_act"], v["n_txt"], v["p_wrong"])
     if key not in _VLMS:
         if v["backend"] == "trace":
@@ -61,6 +64,7 @@ def get_vlm(cfg):
                 o.close()
             _VLMS.clear()
             _VLMS[key] = JetsonVLM(v["cpu"], v["gpu"], C.image_size(cfg), cam["n_img"], v["n_act"])
+    _VLMS[key].set_protocol(protocol, max_new)
     return _VLMS[key]
 
 
@@ -68,8 +72,11 @@ def row(ep, point):
     acc = np.mean([q.answer == q.truth for q in ep.queries]) if ep.queries else np.nan
     gpus = "/".join(str(q.point[1]) for q in ep.queries if q.point)
     return dict(scenario=ep.scenario, **point, outcome=ep.outcome, v=ep.v, gpu=gpus, goal=ep.goal, n_query=len(ep.queries), acc=acc,
-                answers="/".join(str(q.answer) for q in ep.queries), truth="/".join(q.truth for q in ep.queries),
+                answers="/".join(str(q.answer) for q in ep.queries), truth="/".join(str(q.truth) for q in ep.queries),
                 vlm_text=" | ".join(q.text for q in ep.queries), L=ep.latency, braked=ep.braked,
+                n_out=np.mean([q.meta.get("n_out", np.nan) for q in ep.queries]) if ep.queries else np.nan,
+                valid=np.mean([bool(q.meta.get("valid", True)) for q in ep.queries]) if ep.queries else np.nan,
+                n_retry=ep.n_retry, n_recover=ep.n_recover,
                 n_brake=ep.n_brake, t_stop=ep.t_stop,
                 L_board=np.nanmean([q.meta.get("board_s", np.nan) for q in ep.queries]) if ep.queries else np.nan,
                 L_net=np.nanmean([q.meta.get("overhead_s", np.nan) for q in ep.queries]) if ep.queries else np.nan,
@@ -206,7 +213,7 @@ def main():
         print("camera frame:", a.camera)
 
     points = C.grid(cfg, a.sweep) if a.sweep else [({}, cfg)]
-    rows, firsts = [], {}
+    rows, qrows, firsts = [], [], {}
     try:
         for name in names:
             for point, c in points:
@@ -225,6 +232,14 @@ def main():
                         ep = run_episode(scn, c, vlm, realtime=a.realtime, policy=pol)
                     firsts.setdefault(name, (ep, scn, c))
                     rows.append(row(ep, point))
+                    qrows += [dict(scenario=ep.scenario, **point, rep=rep, k=i, node=q.node, truth=q.truth,
+                                   answer=q.answer, correct=q.answer == q.truth, exclude="/".join(q.exclude),
+                                   protocol=q.meta.get("protocol"), valid=q.meta.get("valid"),
+                                   n_out=q.meta.get("n_out"), latency=q.latency, energy=q.energy,
+                                   gpu=q.point[1] if q.point else None, v_plan=q.v_plan, row=q.meta.get("row"),
+                                   arrow=q.meta.get("arrow"),
+                                   raw=q.meta.get("raw_special", q.meta.get("raw", q.text)))
+                              for i, q in enumerate(ep.queries)]
                     if ep.outcome == "aborted":
                         break
                 if rows and rows[-1]["outcome"] == "aborted":
@@ -236,6 +251,7 @@ def main():
             v.close()
 
     R = pd.DataFrame(rows)
+    Q = pd.DataFrame(qrows)
     pd.set_option("display.width", 220)
     pd.set_option("display.max_columns", 30)
     c0 = points[0][1]
@@ -266,7 +282,9 @@ def main():
     if a.out:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         R.to_csv(a.out, index=False)
-        print("episodes:", a.out)
+        qf = Path(a.out).with_name(Path(a.out).stem + "_queries.csv")
+        Q.to_csv(qf, index=False)
+        print("episodes:", a.out, "| queries (full VLM responses):", qf)
     if a.plot:
         plot(list(firsts.values()), a.plot)
     if viewer is not None:

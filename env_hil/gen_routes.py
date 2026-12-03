@@ -21,6 +21,12 @@ Each decision event gets its own
                with task facts and the signs passed so far; n_txt = the measured prompt length closest to the
                real question (chars / 4)
     v_max      slow zone with probability p_slow (v_slow), else the site limit v_cap
+Legibility (profile keys, optional): sign_z [z0, z1] sets the plate height (default 1.9-2.6 m); with
+legibility_px the sign text must be at least that many pixels high in the query's oldest frame: res_auto raises
+the event's resolution to the smallest measured one (224 / 336 / 448 / 672) that reads it at the approach's
+D_safe, and D_safe is cut to the readable distance where even 672 px does not (the trigger moves closer).
+Semantics: door plates are small (0.35 x 0.18 m) and never show the target's number, so the junction sign is
+the only cue; env_hil.validate checks that the correct row, and only it, leads to the target.
 The VLM sees the camera frames and this question, never the answer (env_hil.validate checks the prompt).
 
 Reproducible: route s of a profile comes from sub-seeds s*1000+k, the first that reaches the event count and
@@ -37,6 +43,7 @@ checksum, so every baseline is run on the same files. Files: env_hil/scenarios/r
   python env_hil/run_case.py --routes 'office_*' --sweep policy.name   # every route x every policy
 """
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -55,6 +62,7 @@ N_TXT = (32, 128, 512)                                        # measured prompt 
 DIRS = np.array([(1, 0), (0, 1), (-1, 0), (0, -1)], float)      # E N W S; LEFT = +1, RIGHT = -1
 TURN = {"LEFT": 1, "RIGHT": -1, "STRAIGHT": 0}
 SIGN_Z = (1.9, 2.6)                                           # hanging direction sign: one row per branch
+RES_MEASURED = (224, 336, 448, 672)                           # image widths with Jetson measurements
 ARROW = {"LEFT": "← {}", "STRAIGHT": "↑ {}", "RIGHT": "{} →"}
 
 
@@ -189,14 +197,15 @@ def r2(x):
     return [round(float(v), 3) for v in x]
 
 
-def _decor(kind, p0, p1, d, w, rng, tag):
-    """Objects along both walls of the leg p0 -> p1 (inside the corridor, away from the junction squares)."""
+def _decor(kind, p0, p1, d, w, rng, tag, avoid=()):
+    """Objects along both walls of the leg p0 -> p1 (inside the corridor, away from the junction squares).
+    avoid: door-plate numbers never drawn (the target's), so the plates cannot answer the task."""
     if kind is None:
         return []
     L = float(np.hypot(*(p1 - p0)))
     u, n = DIRS[d], DIRS[(d + 1) % 4]
     out, s0, s1 = [], w / 2 + 1.2, L - w / 2 - 1.2
-    spec = {"doors": (5.0, 0.6, 0.06, (1.55, 1.85), "#334155"),     # pitch, length, depth, z, colour
+    spec = {"doors": (5.0, 0.35, 0.06, (1.5, 1.68), "#334155"),     # pitch, length, depth, z, colour
             "racks": (3.0, 2.4, 0.6, (0.0, 2.4), "#475569"),
             "carts": (7.0, 0.9, 0.5, (0.0, 0.95), "#CBD5E1")}[kind]
     pitch, ln, dp, z, col = spec
@@ -212,7 +221,10 @@ def _decor(kind, p0, p1, d, w, rng, tag):
                  "rect": r2([min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])]),
                  "z": list(z), "color": col}
             if kind == "doors":
-                o["text"] = str(int(rng.integers(101, 420)))
+                num = int(rng.integers(101, 420))
+                while str(num) in avoid:
+                    num = int(rng.integers(101, 420))
+                o["text"] = str(num)
             out.append(o)
         s += pitch
         k += 1
@@ -230,6 +242,8 @@ def generate(seed, P, w=2.0, n_dec=None, stub=5.0, margin=1.5, tries=60, fov_deg
     legs, corner_leg = P["legs"], P["corner_leg"]
     p_corner, p_cross = float(P["p_corner"]), float(P["p_cross"])
     label_fn = LABELS[P["labels"]["style"]]
+    sign_z = tuple(float(z) for z in P.get("sign_z", SIGN_Z))
+    avoid = set(re.findall(r"\d+", str(target)))           # door plates never show the target's number
     b = w / 2 + 0.5                                          # decision boundary before the junction centre
     p, d = np.zeros(2), 1                                     # position, heading index
     free, objects, occupied = [], [], []                      # occupied: rects already used (for self-avoidance)
@@ -264,7 +278,7 @@ def generate(seed, P, w=2.0, n_dec=None, stub=5.0, margin=1.5, tries=60, fov_deg
                     continue
                 occupied.append(leg_r)
                 free.append(leg_r)
-                objects += _decor(P.get("decor"), p_leg0, q, d, w, rng, f"c{len(occupied):02d}")
+                objects += _decor(P.get("decor"), p_leg0, q, d, w, rng, f"c{len(occupied):02d}", avoid)
                 keep = [len(occupied) - 1]
                 pending_path.append(r2(q))
                 if pending_vmax is None and rng.random() < p_slow:
@@ -317,16 +331,23 @@ def generate(seed, P, w=2.0, n_dec=None, stub=5.0, margin=1.5, tries=60, fov_deg
         n_perp = DIRS[(d + 1) % 4]
         c = q + (w / 2 - 0.15) * DIRS[d]                       # over the far side of the junction
         half = 0.48 * w
+        res = int(cls["res"])
         if P.get("legibility_px"):                           # trigger no farther than the sign is readable
-            f_px = int(cls["res"]) / 2 / np.tan(np.radians(fov_deg) / 2)
-            h_txt = text_height(text, 2 * half, SIGN_Z[1] - SIGN_Z[0])
-            d_read = f_px * h_txt / float(P["legibility_px"])
-            D_safe = round(float(np.clip(min(D_safe, d_read - (b + w / 2 - 0.15)), dsafe_min, dsafe_max)), 2)
+            h_txt = text_height(text, 2 * half, sign_z[1] - sign_z[0])
+            v_seg = min(float(v_cap or 3.0), 3.0)            # speed limit not drawn yet: the site limit
+            back = (int(cls["n_img"]) - 1) * v_seg / 10.0 + (b + w / 2 - 0.15)   # oldest frame -> sign
+
+            def d_read(r):
+                return r / 2 / np.tan(np.radians(fov_deg) / 2) * h_txt / float(P["legibility_px"]) - back
+            if P.get("res_auto"):                            # smallest measured resolution that reads it
+                res = next((r for r in RES_MEASURED if r >= res and d_read(r) >= D_safe),
+                           max(res, RES_MEASURED[-1]))
+            D_safe = round(float(np.clip(min(D_safe, d_read(res)), dsafe_min, dsafe_max)), 2)
         a0, a1 = c - half * n_perp - 0.04 * DIRS[d], c + half * n_perp + 0.04 * DIRS[d]
         objects.append({"name": f"sign_{k_dec:02d}", "rect": r2([min(a0[0], a1[0]), min(a0[1], a1[1]),
                                                                  max(a0[0], a1[0]), max(a0[1], a1[1])]),
-                        "z": list(SIGN_Z), "color": P["sign_color"], "text": text})
-        objects += _decor(P.get("decor"), p_leg0, q, d, w, rng, f"d{k_dec:02d}")
+                        "z": list(sign_z), "color": P["sign_color"], "text": text})
+        objects += _decor(P.get("decor"), p_leg0, q, d, w, rng, f"d{k_dec:02d}", avoid)
         if cls.get("clutter"):                               # clutter: boxes in the junction corners
             for sgn in (1, -1):
                 bc = q - (w / 2 + 0.6) * DIRS[d] + sgn * (w / 2 - 0.3) * n_perp
@@ -334,7 +355,7 @@ def generate(seed, P, w=2.0, n_dec=None, stub=5.0, margin=1.5, tries=60, fov_deg
                                 "rect": r2([bc[0] - 0.22, bc[1] - 0.22, bc[0] + 0.22, bc[1] + 0.22]),
                                 "z": [0.0, float(rng.uniform(0.6, 1.3))], "color": "#B45309"})
         node = {"path": pending_path + [r2(q)], "boundary": round(b, 3), "hint": hint, "D_safe": D_safe,
-                "workload": {"res": int(cls["res"]), "n_img": int(cls["n_img"]), "n_txt": int(cls["n_txt"])},
+                "workload": {"res": res, "n_img": int(cls["n_img"]), "n_txt": int(cls["n_txt"])},
                 "difficulty": cname, "actions": {}}
         vm = v_slow if (pending_vmax is not None or rng.random() < p_slow) else v_cap
         if vm is not None:

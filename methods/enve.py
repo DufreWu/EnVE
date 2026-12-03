@@ -16,14 +16,20 @@ of the fit (evaluation on unseen workloads). P_idle(f) is measured once per cloc
 import numpy as np
 
 from methods.problem import Robot
+from utils.vlm_data import MEASURED, at_tokens
 
 class Profile:
-    """Measured table at a fixed CPU clock: p-quantile latency, median request energy, idle power."""
+    """Measured table at a fixed CPU clock: p-quantile latency, median request energy, idle power.
+    L / E for any output length n: measured at nact, between and beyond them via utils.vlm_data.at_tokens
+    (decode cost linear in the output tokens: methods.problem)."""
 
-    def __init__(self, agg, cpu, nact=(8, 16, 32)):
+    def __init__(self, agg, cpu, nact=MEASURED):
         d = agg[(agg.cpu == cpu)]
         g = agg[(agg.cpu == 0) & (agg.gpu == 0)]            # stock governors
-        self.cpu, self.nact = cpu, tuple(nact)
+        # tables at the measured counts; any other n (e.g. a protocol's 2 or 64 tokens) is interpolated
+        self.req = tuple(n for n in nact if f"q_{n}" in agg)       # requested measured counts (guard calibration)
+        nact = tuple(sorted(n for n in set(nact) | set(MEASURED) if f"q_{n}" in agg))
+        self.cpu, self.nact = cpu, nact
         self.gpus = sorted(int(x) for x in d.gpu.unique())
         self.inputs = (d.drop_duplicates("inp").set_index("inp")[["n_vis", "n_txt_target"]]
                        .rename(columns={"n_txt_target": "n_txt"}))
@@ -37,11 +43,16 @@ class Profile:
         if not g.empty:
             self.p_idle[0] = float(g.p_idle.iloc[0])
 
+    def _at(self, gpu, inp, n, k):
+        if (gpu, inp, n) in self.tab:
+            return self.tab[(gpu, inp, n)][k]
+        return float(at_tokens(n, [self.tab[(gpu, inp, m)][k] for m in self.nact], self.nact))
+
     def L(self, gpu, inp, n):
-        return self.tab[(gpu, inp, n)][0]
+        return self._at(gpu, inp, n, 0)
 
     def E(self, gpu, inp, n):
-        return self.tab[(gpu, inp, n)][1]
+        return self._at(gpu, inp, n, 1)
 
     def point(self, gpu):
         return (0, 0) if gpu == 0 else (self.cpu, gpu)
@@ -75,16 +86,20 @@ class Predictor:
                 yL = np.array([prof.L(f, k, n) for k in ins.index])
                 yE = np.array([prof.E(f, k, n) for k in ins.index])
                 self.coef[(f, n)] = (_fit(X, yL), _fit(X, yE))
-                if calibrate:
+                if calibrate and n in (getattr(prof, "req", ()) or prof.nact):
                     for i in range(len(yL)):
                         m = np.arange(len(yL)) != i
                         under.append(max(0.0, yL[i] / (X[i] @ _fit(X[m], yL[m])) - 1))
             self.guard[f] = float(np.quantile(under, q)) if under else 0.0
 
     def __call__(self, f, n_vis, n_txt, n, guard=True):
-        cL, cE = self.coef[(f, n)]
+        """(L_q, E_req) predicted for n output tokens; n between / beyond the profiled counts: the per-count
+        predictions interpolated / extrapolated linearly in n (utils.vlm_data.at_tokens)."""
         x = _X(n_vis, n_txt)[0]
-        return float(x @ cL) * (1 + (self.guard[f] if guard else 0.0)), float(x @ cE)
+        ns = sorted(m for (g, m) in self.coef if g == f)
+        L = at_tokens(n, [float(x @ self.coef[(f, m)][0]) for m in ns], ns)
+        E = at_tokens(n, [float(x @ self.coef[(f, m)][1]) for m in ns], ns)
+        return float(L) * (1 + (self.guard[f] if guard else 0.0)), float(E)
 
 
 def solve(ev, gpus, LE, p_idle, robot: Robot, v_grid=None):

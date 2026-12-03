@@ -13,6 +13,14 @@ VlmResult whose answer is a navigation action (LEFT / RIGHT / STRAIGHT / STOP) o
                (env_hil/vlm_server.py serves a JetsonVLM); frames + question go to the board, the answer,
                board latency and energy come back.
 
+Answer protocol (config vlm.protocol, env_hil.scenario.PROTOCOLS: direct | reason | cot | json): every backend
+asks scenario.question(node, protocol), reads the action with scenario.parse_full and, where the model really
+generates, stops at the final action (scenario.action_done) or the output budget vlm.max_new. The latency is
+then the time to the token that completes the action, the energy the board energy up to it, and meta.n_out the
+number of tokens actually generated (the trace backend replays n_act tokens; latency / energy for any count via
+utils.vlm_data.at_tokens). meta also carries the protocol fields (valid, row, arrow) and the full raw response.
+query(scn, node, images, exclude=()): exclude = branches already tried at this node (error recovery).
+
 Idle board power between queries comes from data/vlm_matrix_idle.csv for both backends.
 """
 import os
@@ -24,7 +32,43 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from env_hil.scenario import action_done  # noqa: E402
 from utils.paths import DATA, ROOT  # noqa: E402
+from utils.vlm_data import MEASURED, at_tokens  # noqa: E402
+
+# defaults per answer protocol: output budget (vlm.max_new: auto) and the output length planned with
+# (vlm.n_act: auto) before any length is observed
+MAX_NEW = {"direct": 8, "reason": 48, "json": 64, "cot": 96}
+N_OUT = {"direct": 2, "reason": 24, "json": 32, "cot": 64}
+
+
+def resolve_tokens(vcfg):
+    """(protocol, max_new, n_act) from the vlm config section, with the per-protocol defaults for 'auto'."""
+    pr = str(vcfg.get("protocol", "direct"))
+    mn, na = vcfg.get("max_new", "auto"), vcfg.get("n_act", 8)
+    mn = MAX_NEW.get(pr, 8) if mn in (None, "auto") else int(mn)
+    na = N_OUT.get(pr, 8) if na in (None, "auto") else int(na)
+    return pr, mn, na
+
+
+def trace_at(row, n):
+    """(latency [s], energy [J]) of a measured request (data/vlm_matrix.csv row) after n output tokens."""
+    L = at_tokens(n, [row[f"tta_{m}"] for m in MEASURED]) / 1000
+    E = at_tokens(n, [row[f"energy_{m}"] for m in MEASURED])
+    return float(L), float(E)
+
+
+class _Protocol:
+    protocol, max_new = "direct", 8
+
+    def set_protocol(self, protocol, max_new):
+        """Answer protocol and output budget of the next requests."""
+        self.protocol, self.max_new = str(protocol), int(max_new)
+
+    def _result(self, scn, node, text, L, E, meta, exclude):
+        f = scn.parse_full(text, node, self.protocol, exclude)
+        meta = dict(meta, protocol=self.protocol, valid=f["valid"], row=f["row"], arrow=f["arrow"], raw=text)
+        return VlmResult(f["action"], L, E, text.strip(), meta)
 
 
 @dataclass
@@ -43,7 +87,7 @@ def idle_power(cpu, gpu, csv=DATA / "vlm_matrix_idle.csv"):
     return float(p.loc[(cpu, gpu)])
 
 
-class TraceVLM:
+class TraceVLM(_Protocol):
     simulated = True            # realtime mode sleeps out the measured latency
 
     def __init__(self, cpu, gpu, res=(448, 336), n_img=1, n_txt=32, n_act=8, seed=0, p_wrong=0.0,
@@ -51,8 +95,6 @@ class TraceVLM:
         self.all = pd.read_csv(csv)
         self.res, self.n_img, self.n_txt, self.csv = tuple(res), n_img, n_txt, csv
         self.n_act, self.rng, self.p_wrong = n_act, np.random.default_rng(seed), p_wrong
-        if f"tta_{n_act}" not in self.all:
-            raise SystemExit(f"n_act={n_act} not measured; have {[c for c in self.all if c.startswith('tta_')]}")
         self._pts = {}
         self.point = (cpu, gpu)
         self._select()
@@ -81,13 +123,17 @@ class TraceVLM:
         self.rows, self.p_idle = self._pts[key]
         self.name = f"trace {w}x{h} x{self.n_img} t{self.n_txt} @ {cpu}/{gpu} MHz"
 
-    def query(self, scn, node, images=None):
+    def query(self, scn, node, images=None, exclude=()):
         r = self.rows.iloc[self.rng.integers(len(self.rows))]
+        opts = scn.options(node, exclude)
         ans = scn.truth(node)
-        if self.p_wrong and self.rng.random() < self.p_wrong:
-            ans = str(self.rng.choice([a for a in scn.allowed(node) if a != ans]))
-        return VlmResult(ans, r[f"tta_{self.n_act}"] / 1000, float(r[f"energy_{self.n_act}"]), ans,
-                         dict(rep=int(r.rep)))
+        if ans not in opts:                              # off the route: no correct branch, guess one
+            ans = str(self.rng.choice([a for a in opts if a != "STOP"] or opts))
+        elif self.p_wrong and self.rng.random() < self.p_wrong:
+            ans = str(self.rng.choice([a for a in opts if a != ans]))
+        L, E = trace_at(r, self.n_act)
+        return VlmResult(ans, L, E, ans, dict(rep=int(r.rep), n_out=self.n_act, protocol=self.protocol,
+                                               valid=True))
 
     def close(self):
         pass
@@ -158,32 +204,49 @@ class LocalVLM(TraceVLM):
         self.name = self.prefix + self.name + " (latency/energy)"
         self.wall = []                                   # local generation time per query [s]
 
-    def run_text(self, images, question):
-        """Generate the answer text for camera frames + question: (text, wall time [s])."""
+    def run_text(self, images, question, protocol=None, max_new=None):
+        """Generate the answer text for camera frames + question: (text, wall time [s], output tokens). With a
+        protocol, generation stops once its final action is complete (scenario.action_done) or at the end of
+        turn; max_new: output budget (default self.max_new_tokens)."""
         import time
 
         from PIL import Image
+        from transformers import StoppingCriteria, StoppingCriteriaList
+
+        proc = self.processor
+
+        class _Stop(StoppingCriteria):
+            def __init__(self, n0):
+                self.n0 = n0
+
+            def __call__(self, input_ids, scores, **kw):
+                return action_done(proc.decode(input_ids[0, self.n0:], skip_special_tokens=True), protocol)
 
         pil = [Image.fromarray(im) for im in images]
         msgs = [{"role": "user", "content": [{"type": "image"} for _ in pil] + [{"type": "text", "text": question}]}]
-        prompt = self.processor.apply_chat_template(msgs, add_generation_prompt=True)
-        inp = self.processor(text=[prompt], images=pil, return_tensors="pt").to(self.device)
+        prompt = proc.apply_chat_template(msgs, add_generation_prompt=True)
+        inp = proc(text=[prompt], images=pil, return_tensors="pt").to(self.device)
+        n0 = inp["input_ids"].shape[1]
         t0 = time.monotonic()
         with self.torch.inference_mode():
-            out = self.model.generate(**inp, max_new_tokens=self.max_new_tokens, do_sample=False)
+            out = self.model.generate(**inp, max_new_tokens=int(max_new or self.max_new_tokens), do_sample=False,
+                                      stopping_criteria=StoppingCriteriaList([_Stop(n0)]) if protocol else None)
         wall = time.monotonic() - t0
-        text = self.processor.batch_decode(out[:, inp["input_ids"].shape[1]:], skip_special_tokens=True)[0]
-        return text.strip(), wall
+        ids = out[0, n0:]
+        text = proc.decode(ids, skip_special_tokens=True)
+        return text.strip(), wall, int(len(ids))
 
-    def query(self, scn, node, images):
+    def query(self, scn, node, images, exclude=()):
         r = self.rows.iloc[self.rng.integers(len(self.rows))]
-        text, wall = self.run_text(images, scn.question(node))
+        text, wall, n_out = self.run_text(images, scn.question(node, self.protocol, exclude), self.protocol,
+                                          self.max_new)
         self.wall.append(wall)
-        return VlmResult(scn.parse(text, node), r[f"tta_{self.n_act}"] / 1000, float(r[f"energy_{self.n_act}"]),
-                         text, dict(rep=int(r.rep), truth=scn.truth(node), local_s=wall))
+        L, E = trace_at(r, n_out)                        # Jetson timing / energy of the tokens generated
+        return self._result(scn, node, text, L, E, dict(rep=int(r.rep), truth=scn.truth(node), local_s=wall,
+                                                        n_out=n_out), exclude)
 
 
-class JetsonVLM:
+class JetsonVLM(_Protocol):
     simulated = False
 
     def __init__(self, cpu, gpu, res=(448, 336), n_img=1, n_act=8, warmup=2, power_interval=0.02,
@@ -237,25 +300,46 @@ class JetsonVLM:
                                             key=lambda f: abs(f - gpu * 10 ** 6)))
         self.point, self.p_idle = (cpu, gpu), idle_power(cpu, gpu)
 
-    def run_text(self, images, question):
-        """One request on the board: (text, latency to the n_act-th token [s], board energy [J], meta)."""
+    def _detok(self, toks, special=False):
+        try:
+            b = self.runner.llm.detokenize(toks, special=special)
+        except TypeError:                       # older llama_cpp: no special argument
+            b = self.runner.llm.detokenize(toks)
+        return b.decode(errors="ignore")
+
+    def run_text(self, images, question, protocol=None, max_new=None):
+        """One request on the board: (text, latency [s], board energy [J], meta). protocol None: exactly
+        n_act tokens (fixed-length benchmark). With a protocol: greedy until its final action is complete
+        (scenario.action_done), the end of turn, or max_new tokens; latency = time to the last generated
+        token, energy = board energy up to it, meta.n_out = tokens generated, meta.raw_special = the full
+        response with special tokens."""
+        import llama_cpp
         from PIL import Image
 
         imgs = [np.ascontiguousarray(np.asarray(Image.fromarray(im).resize(self.res, Image.BILINEAR)))
                 for im in images]                # the last n_img camera frames, oldest first
         text = self.SYSTEM + self.runner.marker * len(imgs) + question + self.TAIL
+        n_max = int(max_new or self.max_new) if protocol else self.n_act
+        stop = None
+        if protocol:
+            vocab = llama_cpp.llama_model_get_vocab(self.runner.llm.model)
+
+            def stop(toks):
+                return bool(llama_cpp.llama_vocab_is_eog(vocab, toks[-1])) or action_done(self._detok(toks), protocol)
         for _ in range(self.warmup):            # warm-up runs are not part of the episode
-            self.runner.run(imgs, text, self.n_act)
+            self.runner.run(imgs, text, n_max, stop=stop)
         self.warmup = 0
-        r = self.runner.run(imgs, text, self.n_act)
+        r = self.runner.run(imgs, text, n_max, stop=stop)
         L = r["token_t"][-1]
         E = self.pm.integrate_window(r["t_start"], r["t_start"] + L)["energy_j"]
-        out = self.runner.llm.detokenize(r["tokens"]).decode(errors="ignore")
-        return out, L, E, dict(ttft=r["ttft"], n_vis=r["n_vis"], n_txt=r["n_txt"])
+        out = self._detok(r["tokens"])
+        return out, L, E, dict(ttft=r["ttft"], n_vis=r["n_vis"], n_txt=r["n_txt"], n_out=len(r["tokens"]),
+                               raw_special=self._detok(r["tokens"], special=True))
 
-    def query(self, scn, node, images):
-        out, L, E, meta = self.run_text(images, scn.question(node))
-        return VlmResult(scn.parse(out, node), L, E, out, meta)
+    def query(self, scn, node, images, exclude=()):
+        out, L, E, meta = self.run_text(images, scn.question(node, self.protocol, exclude), self.protocol,
+                                        self.max_new)
+        return self._result(scn, node, out, L, E, meta, exclude)
 
     def close(self):
         self.pm.stop()
@@ -263,7 +347,7 @@ class JetsonVLM:
             self.dvfs.restore_original_state()
 
 
-class RemoteVLM:
+class RemoteVLM(_Protocol):
     """Isaac Sim / simulator PC <-> Jetson over the network (env_hil/vlm_server.py on the board). The PC sends
     the camera frames (PNG) and the scenario's question, and the DVFS point chosen by the policy; the board
     runs the VLM at that point and measures its energy (INA3221). Latency is the round trip measured here
@@ -308,7 +392,7 @@ class RemoteVLM:
         except SystemExit:
             self.p_idle = float(r.get("p_idle", 0.0))
 
-    def query(self, scn, node, images):
+    def query(self, scn, node, images, exclude=()):
         import base64
         import io
         import time
@@ -321,13 +405,16 @@ class RemoteVLM:
             b = io.BytesIO()
             Image.fromarray(im).save(b, format="PNG")
             enc.append(base64.b64encode(b.getvalue()).decode())
-        r = self._call("POST", "/query", {"images": enc, "question": scn.question(node), "res": list(self.res),
-                                          "n_act": self.n_act})
+        r = self._call("POST", "/query", {"images": enc, "question": scn.question(node, self.protocol, exclude),
+                                          "res": list(self.res), "n_act": self.n_act, "protocol": self.protocol,
+                                          "max_new": self.max_new})
         rtt = time.monotonic() - t0
         meta = dict(board_s=r["latency_s"], overhead_s=rtt - r["latency_s"], server_s=r.get("server_s"),
                     point=r.get("point"), **r.get("meta", {}))
+        meta["n_out"] = int(r.get("n_out", meta.get("n_out", self.n_act)))
+        meta["raw_special"] = r.get("raw", r["text"])
         self.log.append(meta)
-        return VlmResult(scn.parse(r["text"], node), rtt, float(r["energy_j"]), r["text"].strip(), meta)
+        return self._result(scn, node, r["text"], rtt, float(r["energy_j"]), meta, exclude)
 
     def close(self):
         pass

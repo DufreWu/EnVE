@@ -1,6 +1,14 @@
 """Joint GPU-frequency / speed problem of EnVE (paper eq. optimization_problem).
 
-Navigation event i: VLM workload w_i = (N_vis, N_txt), safe decision distance D_safe, segment length D.
+Navigation event i: VLM workload w_i = (N_vis, N_txt, N_out), safe decision distance D_safe, segment length D.
+N_out (Event.n_act) is the number of output tokens until the answer's final action: it depends on the answer
+protocol (env_hil.scenario.PROTOCOLS: direct ~1-2 words, reason / json ~15-30, cot ~30-90 tokens) and is
+planned with a quantile of the lengths actually generated (env_hil.policy). Latency and request energy:
+    L(f, w)     = TTFT(f, N_vis, N_txt) + (N_out - 1) t_tok(f, N_vis, N_txt)
+    E_req(f, w) = E_pre(f, N_vis, N_txt) + (N_out - 1) e_tok(f, N_vis, N_txt)
+both measured after 1 / 8 / 16 / 32 tokens (data/vlm_matrix.csv) and interpolated / extrapolated linearly in
+N_out between and beyond them (utils.vlm_data.at_tokens), so long reasoning outputs cost their decode time
+and energy in the speed constraint and the objective.
 Decision: GPU clock f (CPU clock fixed) and speed v. Objective: energy per metre over the segment
 
     J(f, v) = [E_comp(f, w, v) + E_mech(v)] / D
@@ -35,7 +43,7 @@ class Event:
     inp: str            # measured input name, e.g. "448x336 x1 t32"
     n_vis: int          # visual tokens N_vis
     n_txt: int          # text tokens N_txt
-    n_act: int          # output tokens needed for an actionable decision
+    n_act: int          # N_out: output tokens until the final action (any count; see the module doc)
     D_safe: float       # [m]
     D: float            # segment length [m]
     v_max: float = float("inf")   # local speed limit on this segment (slow zone / site rule), on top of Robot.v_max

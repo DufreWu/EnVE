@@ -9,7 +9,7 @@ legs: [[5, 9, 0.5], [9, 14, 0.5]]
 corner_leg: [4, 10]
 p_corner: 0.25
 p_cross: 0.35
-dsafe_min: 2.0
+dsafe_min: 1.5   # long zone labels: readable from ~4.7 m at 672 px
 dsafe_max: 10.0
 v_cap: 1.2
 p_slow: 0.35
@@ -22,6 +22,9 @@ labels:
   pool: [WARD A 101-119, RADIOLOGY, STAFF ONLY, ICU, PHARMACY, WARD B CLOSED]
 sign_color: "#0F766E"
 decor: carts
+sign_z: [1.6, 2.7]
+legibility_px: 10
+res_auto: true
 classes:
   easy:
     p: 0.20
@@ -63,4 +66,3 @@ context:
   - The robot drives slowly in ward areas and keeps to the corridor; it cannot turn back quickly.
   - The answer steers the robot before it reaches the junction, so answer as soon as every condition is clear.
   - All conditions of the task must hold for the chosen branch (correct ward, open, not staff only).
-  - Answer with exactly one of the allowed actions and nothing else.

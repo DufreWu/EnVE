@@ -44,6 +44,10 @@ rates:
   control_hz: 20
 rtf: 1.0                      # real-time factor, --realtime only (VLM runs in parallel, wall-clock paced)
 
+validate:                     # env_hil/validate.py
+  legibility_px: 10           # warn below this sign text height [px] in a query's oldest frame (VLMs misread
+                              # smaller text; errors only with a profile legibility_px / --legibility)
+
 actions: [LEFT, RIGHT, STRAIGHT, STOP]   # navigation actions; STOP is allowed at every decision
 vlm:
   backend: trace              # trace (replay data/; answers = ground truth, for energy statistics only) |
@@ -57,7 +61,18 @@ vlm:
   local_device: auto          # auto (GPU if torch supports it, else CPU) | cuda | cpu
   cpu: 1984                   # [MHz]; cpu = gpu = 0 -> stock governors
   gpu: 918
-  n_act: 8                    # output tokens needed before the robot can act
+  protocol: direct            # answer protocol (env_hil/scenario.py PROTOCOLS): direct (one word) | reason (sign
+                              # row, then "Action: X") | cot (1-2 sentences, then "Action: X") | json (structured
+                              # {"row", "arrow", "action"}); generation stops at the final action
+  max_new: auto               # output budget [tokens] of a real VLM (no final action by then = no answer);
+                              # auto: direct 8, reason 48, json 64, cot 96
+  n_act: 8                    # output tokens until the final action, as planned by the policies and replayed by
+                              # the trace backend (any count: interpolated / extrapolated from 1/8/16/32);
+                              # auto: protocol default (direct 2, reason 24, json 32, cot 64)
+  retries: 1                  # re-queries of a decision whose answer has no valid action (then: no_decision)
+  recovery: true              # wrong branch: at its dead end the robot turns back to the junction and asks
+                              # again with the tried branch excluded (frames of the first query); false: the
+                              # episode ends there (wrong_goal)
   n_txt: 32                   # trace: prompt length of the measured request
   p_wrong: 0.0                # trace: probability of a wrong action
   seed: 0
@@ -72,5 +87,8 @@ policy:                       # joint GPU-clock / speed policy per decision (met
   D_seg: 0                    # [m] segment length planned for; <= 0: route length to the next decision
   constraint: braking         # braking (the robot's stop rule) | paper (v L <= D_safe)
   q: 1.0                      # latency quantile planned with (1 = slowest measured repetition)
+  n_out: config               # output length planned with: config (vlm.n_act) | online (q_out-quantile of the
+                              # lengths generated so far in the run, vlm.n_act until 3 are seen)
+  q_out: 0.9
   l_net: 0.0                  # [s] network round trip on top of the profiled board latency (remote VLM);
                               # measured L_net in run_case output (Wi-Fi to the Orin NX: ~0.25-0.35 s)

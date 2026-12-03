@@ -7,8 +7,11 @@ with the VLM at the DVFS point the policy chose and measures the board energy ov
 Endpoints (JSON over HTTP, one request at a time):
     GET  /info    {engine, point, model}
     POST /point   {cpu, gpu} [MHz]; cpu = gpu = 0 -> stock governors      -> {point, p_idle}
-    POST /query   {images: [PNG base64], question, res: [w, h], n_act}   -> {text, latency_s, energy_j,
-                  server_s, point, meta}; latency_s = request start -> n_act-th token on the board
+    POST /query   {images: [PNG base64], question, res: [w, h], n_act, protocol?, max_new?}
+                  -> {text, raw, latency_s, energy_j, n_out, server_s, point, meta}
+                  protocol (env_hil.scenario.PROTOCOLS) given: greedy until the final action is complete, the end
+                  of turn or max_new tokens; latency_s = request start -> that token; n_out = tokens generated;
+                  raw = full response (special tokens kept). No protocol: exactly n_act tokens (benchmark)
 Engines:
     jetson   JetsonVLM: Qwen2.5-VL (llama.cpp) + INA3221 energy + DVFS (root: sudo -E)
     local    LocalVLM on this machine's GPU / CPU (transformers): real answers and wall time, no energy;
@@ -60,20 +63,21 @@ class Engine:
                 p = 0.0
             return {"point": [cpu, gpu], "p_idle": p}
 
-    def query(self, images, question, res, n_act):
+    def query(self, images, question, res, n_act, protocol=None, max_new=None):
         with self.lock:
             t0 = time.monotonic()
             if self.kind == "jetson":
                 self.vlm.set_workload(tuple(res), len(images), 0)
                 self.vlm.n_act = n_act
-                text, L, E, meta = self.vlm.run_text(images, question)
+                text, L, E, meta = self.vlm.run_text(images, question, protocol, max_new)
+                raw = meta.pop("raw_special", text)
             else:
                 from PIL import Image
                 images = [np.asarray(Image.fromarray(im).resize(tuple(res), Image.BILINEAR)) for im in images]
-                self.vlm.max_new_tokens = n_act
-                text, L = self.vlm.run_text(images, question)
-                E, meta = 0.0, {"engine": "local (no energy)"}
-            return {"text": text, "latency_s": float(L), "energy_j": float(E), "server_s": time.monotonic() - t0,
+                text, L, n_out = self.vlm.run_text(images, question, protocol, max_new or n_act)
+                E, raw, meta = 0.0, text, {"engine": "local (no energy)", "n_out": n_out}
+            return {"text": text, "raw": raw, "latency_s": float(L), "energy_j": float(E),
+                    "n_out": int(meta.get("n_out", n_act)), "server_s": time.monotonic() - t0,
                     "point": list(self.vlm.point), "meta": meta}
 
 
@@ -105,10 +109,12 @@ def make_handler(engine):
                     self._send(engine.set_point(int(b["cpu"]), int(b["gpu"])))
                 elif self.path == "/query":
                     ims = [np.asarray(Image.open(io.BytesIO(base64.b64decode(x))).convert("RGB")) for x in b["images"]]
-                    r = engine.query(ims, b["question"], b["res"], int(b.get("n_act", 8)))
+                    r = engine.query(ims, b["question"], b["res"], int(b.get("n_act", 8)), b.get("protocol"),
+                                     b.get("max_new"))
                     self._send(r)
-                    print(f"query {len(ims)}x{b['res'][0]} @ {r['point']}: {r['latency_s']:.2f} s, "
-                          f"{r['energy_j']:.2f} J -> {r['text']!r}", flush=True)
+                    print(f"query {len(ims)}x{b['res'][0]} @ {r['point']} [{b.get('protocol') or 'fixed'}]: "
+                          f"{r['latency_s']:.2f} s, {r['energy_j']:.2f} J, {r['n_out']} tok -> {r['raw']!r}",
+                          flush=True)
                 else:
                     self._send({"error": "not found"}, 404)
             except Exception as e:              # report to the client instead of dropping the connection

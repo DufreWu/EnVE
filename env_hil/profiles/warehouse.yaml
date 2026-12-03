@@ -19,6 +19,9 @@ instruction: Bring the tote to rack B07.
 labels: {style: rack_ranges, aisle: B, rack: 7, others: ACDEF, extras: [DOCK 2, CHARGING, PACKING]}
 sign_color: "#B45309"
 decor: racks
+sign_z: [1.6, 2.7]
+legibility_px: 10
+res_auto: true
 classes:
   views2:
     p: 0.40
@@ -59,4 +62,3 @@ context:
   - The tote is heavy and the robot drives fast in empty aisles, so a wrong aisle costs much energy.
   - Picking areas, docks and charging stations are marked on the signs by name, without rack numbers.
   - The answer steers the robot before it reaches the aisle entrance, so answer as soon as the sign is readable.
-  - Answer with exactly one of the allowed actions and nothing else.

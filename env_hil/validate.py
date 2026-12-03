@@ -15,9 +15,15 @@ Errors (the generator rejects the route and draws the next sub-seed):
                 answer: no action word (LEFT / RIGHT / STRAIGHT) in the situation hint (generated routes; a
                 hand-written hint that explains the actions only gets a warning)
     events      number of decisions within the profile's range (if given)
+    semantic    (generated routes) the sign is solvable from the task: the row of the correct branch leads to the
+                target (its name, or a room / rack range holding the target number, same aisle letter; rows marked
+                CLOSED / STAFF ONLY never do) and no other row does; an error with strict_prompt, else a warning
+    legibility  error below legibility_px (profile key / --legibility): cap height of the sign text in pixels of
+                that event's image, at the distance of the OLDEST frame of the query (n_img - 1 camera periods
+                before the trigger at the segment's speed limit)
 Warnings (reported, not rejected):
-    legibility  cap height of the sign text at the trigger in pixels of that event's image (< 8 px: hard
-                to read); an error below the profile's legibility_px when the profile sets one
+    legibility  text below config validate.legibility_px (default 10 px) when no error threshold is set
+    occlusion   one end of the sign is not in line of sight from the trigger (clutter, racks)
     prompt_len  estimated prompt tokens (chars / 4) far from the event's measured n_txt
 
   python env_hil/validate.py env_hil/scenarios/routes/office_000.yaml    # or --routes 'office_*', --all
@@ -66,9 +72,37 @@ def _los(scn, p0, z0, p1, z1, stop=0.15):
     return True
 
 
+_RANGE = re.compile(r"\b([A-Z]?)(\d+)\s*-\s*([A-Z]?)(\d+)\b")
+_ROW_ACTION = (("←", "LEFT"), ("↑", "STRAIGHT"), ("→", "RIGHT"))
+
+
+def leads_to(label, target):
+    """True if a sign row's destination label leads to the target (name, or a range holding its number)."""
+    lab, tgt = label.upper(), str(target).upper()
+    if "CLOSED" in lab or "STAFF ONLY" in lab:
+        return False
+    m = re.fullmatch(r"([A-Z]*)\s*(\d+)", tgt)
+    ranges = _RANGE.findall(lab)
+    if m and ranges:
+        pfx, num = m.group(1), int(m.group(2))
+        return any(int(lo) <= num <= int(hi) and (not a or a == pfx[-1:]) for a, lo, _, hi in ranges)
+    return re.search(rf"\b{re.escape(tgt)}\b", lab) is not None
+
+
+def sign_rows(text):
+    """{action: label} of a direction sign's rows (env_hil.gen_routes.ARROW)."""
+    out = {}
+    for line in text.split("\n"):
+        for ch, act in _ROW_ACTION:
+            if ch in line:
+                out[act] = line.replace(ch, "").strip()
+    return out
+
+
 def check(scn, cfg, events=None, legibility_px=None, strict_prompt=False):
     """(errors, warnings, info) lists of strings / dict of per-decision numbers."""
     err, warn, info = [], [], []
+    warn_px = float(cfg.get("validate", {}).get("legibility_px", 10))
     w = float(scn.cfg.get("generator", {}).get("corridor_width", scn.env["w"]))
     D = float(cfg["D_safe"])
     cam = cfg["camera"]
@@ -110,6 +144,9 @@ def check(scn, cfg, events=None, legibility_px=None, strict_prompt=False):
         # prompt: task + situation + actions, nothing of the answer
         if ACTION_WORDS.search(n.hint or ""):           # may only explain the actions; check it gives no answer
             (err if strict_prompt else warn).append(f"prompt: {tag} hint names an action: {n.hint!r}")
+        # the answer format belongs to the protocol (vlm.protocol), not to the situation text
+        if re.search(r"(?i)answer with|one word|nothing else|reply (only|exactly)", n.hint or ""):
+            (err if strict_prompt else warn).append(f"prompt: {tag} hint fixes the answer format: {n.hint[:60]!r}...")
         q = scn.question(n)
         res, n_img, n_txt = scn.workload_of(n, cfg)
         tok = len(q) / 4
@@ -138,12 +175,28 @@ def check(scn, cfg, events=None, legibility_px=None, strict_prompt=False):
                 err.append(f"sign: {tag} sign top above the image ({np.degrees(elev):.0f} deg)")
             if not _los(scn, p_cam, cam["height"], c, zc):
                 err.append(f"sign: {tag} sign not in line of sight from the trigger point")
-            px = f * text_height(sg.text, max(x1 - x0, y1 - y0), sg.z[1] - sg.z[0]) / max(dist, 1e-3)
+            else:
+                ends = [np.array([x0, y0]), np.array([x1, y1])]
+                if not all(_los(scn, p_cam, cam["height"], e_ + 0.1 * (c - e_), zc) for e_ in ends):
+                    warn.append(f"occlusion: {tag} part of the sign hidden from the trigger point")
+            # oldest frame of the query: n_img - 1 camera periods before the trigger at the speed limit
+            v_seg = min(float(n.v_max), float(cfg.get("policy", {}).get("v_max", 3.0)))
+            dist_old = dist + (n_img - 1) * v_seg / float(cam["hz"])
+            px = f * text_height(sg.text, max(x1 - x0, y1 - y0), sg.z[1] - sg.z[0]) / max(dist_old, 1e-3)
             rec.update(sign_dist=round(dist, 2), text_px=round(px, 1))
             if legibility_px and px < legibility_px - 0.05:
-                err.append(f"legibility: {tag} sign text {px:.1f} px < {legibility_px} px at the trigger ({dist:.1f} m)")
-            elif px < 8:
-                warn.append(f"legibility: {tag} sign text ~{px:.1f} px high at the trigger ({dist:.1f} m, {W} px)")
+                err.append(f"legibility: {tag} sign text {px:.1f} px < {legibility_px} px in the oldest frame "
+                           f"({dist_old:.1f} m, {W} px)")
+            elif px < warn_px - 0.05:
+                warn.append(f"legibility: {tag} sign text ~{px:.1f} px high in the oldest frame ({dist_old:.1f} m, "
+                            f"{W} px)")
+            # semantic: the correct row leads to the target, no other row does
+            rows, truth = sign_rows(sg.text), scn.truth(n)
+            good = [a_ for a_, lab in rows.items() if leads_to(lab, scn.target)]
+            if truth is not None and good != [truth]:
+                (err if strict_prompt else warn).append(
+                    f"semantic: {tag} rows leading to {scn.target}: {good or 'none'}, correct branch {truth} "
+                    f"({sg.text!r})")
         info.append(rec)
         s_prev_b = sb
     if b and b[-1][1] >= s_end:
@@ -158,6 +211,9 @@ def main():
     p.add_argument("--all", action="store_true", help="every scenario in env_hil/scenarios/")
     p.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE")
     p.add_argument("-v", action="store_true", help="per-decision table")
+    p.add_argument("--legibility", type=float, default=None, metavar="PX",
+                   help="error below this sign text height [px] in the oldest frame (default: warnings only)")
+    p.add_argument("--strict", action="store_true", help="semantic / prompt findings are errors")
     a = p.parse_args()
     cfg = C.load(overrides=a.set)
     files = list(a.files)
@@ -169,7 +225,7 @@ def main():
     bad = 0
     for f in files:
         scn = Scenario.load(f, cfg)
-        err, warn, info = check(scn, cfg)
+        err, warn, info = check(scn, cfg, legibility_px=a.legibility, strict_prompt=a.strict)
         bad += bool(err)
         print(f"{scn.name}: {'OK' if not err else f'{len(err)} errors'}, {len(warn)} warnings, {len(info)} decisions")
         for e in err:
@@ -179,7 +235,8 @@ def main():
             if not w_.startswith("legibility") or a.v:
                 print("  warn ", w_)
         if legible and not a.v:
-            print(f"  warn  legibility: {len(legible)} decisions with sign text < 8 px at the trigger (-v lists them)")
+            print(f"  warn  legibility: {len(legible)} decisions with sign text < "
+                  f"{cfg.get('validate', {}).get('legibility_px', 10)} px in the oldest frame (-v lists them)")
         if a.v:
             import pandas as pd
             print(pd.DataFrame(info).to_string(index=False))

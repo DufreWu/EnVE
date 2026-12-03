@@ -18,6 +18,7 @@ import pandas as pd
 from utils.paths import DATA
 
 NACT = (8, 16, 32)
+MEASURED = (1, 8, 16, 32)       # output-token counts with measured latency / energy (tta_n, energy_n)
 INP = ["res_w", "res_h", "res", "n_img", "n_txt_target", "inp"]
 
 
@@ -39,6 +40,20 @@ class Safety:
         return self.a * (-T + np.sqrt(T ** 2 + 2 * r / self.a))
 
 
+def at_tokens(n, vals, ns=MEASURED):
+    """Value (latency or energy) after n output tokens from the values measured after ns tokens: linear between
+    the neighbouring measured counts, linear beyond the largest with the per-token slope of the last two (decode
+    is steady by then: methods.problem). vals: sequence aligned with ns (numbers or arrays / Series)."""
+    ns = list(ns)
+    if n in ns:
+        return vals[ns.index(n)]
+    if n < ns[0]:
+        return vals[0]
+    i = next((k for k in range(1, len(ns)) if ns[k] > n), len(ns) - 1)
+    lo, hi = ns[i - 1], ns[i]
+    return vals[i - 1] + (n - lo) * (vals[i] - vals[i - 1]) / (hi - lo)
+
+
 def load(csv=DATA / "vlm_matrix.csv", safety=Safety()):
     """Return (raw, agg, p_idle): raw requests, per (cpu, gpu, input) medians + quantiles, idle power dict."""
     raw = pd.read_csv(csv)
@@ -46,13 +61,13 @@ def load(csv=DATA / "vlm_matrix.csv", safety=Safety()):
     raw["inp"] = raw.res + " x" + raw.n_img.astype(str) + " t" + raw.n_txt_target.astype(str)
     g = raw.groupby(["cpu", "gpu"] + INP)
     agg = g.median(numeric_only=True)
-    for n in NACT:
+    for n in MEASURED:
         agg[f"q_{n}"] = g[f"tta_{n}"].quantile(safety.q)
     agg = agg.drop(columns="rep").reset_index()
     idle_csv = Path(csv).with_name(Path(csv).stem + "_idle.csv")
     p_idle = pd.read_csv(idle_csv).groupby(["cpu", "gpu"]).idle_w.median().to_dict()
     agg["p_idle"] = [p_idle.get((c, g_), np.nan) for c, g_ in zip(agg.cpu, agg.gpu)]
-    for n in NACT:
+    for n in MEASURED:
         agg[f"v_{n}"] = safety.v_star(agg[f"q_{n}"] / 1000)
     return raw, agg, p_idle
 
@@ -73,6 +88,6 @@ def interp_txt(agg, T, safety=Safety()):
     out = (A[num] * (1 - w) + B.loc[A.index, num] * w).reset_index()
     out["n_txt_target"] = T
     out["inp"] = out.res + " x" + out.n_img.astype(str) + f" t{T}"
-    for k in NACT:
+    for k in MEASURED:
         out[f"v_{k}"] = safety.v_star(out[f"q_{k}"] / 1000)
     return out

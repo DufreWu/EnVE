@@ -77,9 +77,23 @@ sudo -E python env_hil/run_case.py --scenario cross --realtime --set vlm.backend
 sudo -E python env_hil/vlm_server.py --engine jetson                          # Jetson: VLM server (port 8765)
 ~/miniconda3/envs/env_isaacsim/bin/python env_hil/run_case.py --scenario minimal_10 --realtime --show isaac \
     --set vlm.backend=remote vlm.url=http://JETSON_IP:8765 policy.name=EnVE   # PC: Isaac Sim <-> Jetson loop
+python env_hil/run_case.py --routes 'office_*' --set vlm.backend=local vlm.protocol=cot vlm.n_act=auto policy.n_out=online
+                                   # autonomous run: real answers drive the robot (vlm.follow=vlm), cot protocol,
+                                   # retries + dead-end recovery; <out>_queries.csv keeps every full VLM response
+python exps/vlm_pareto.py --protocol json                                      # structured extraction accuracy
+python env_hil/validate.py --routes '*' --legibility 10 --strict               # legibility / semantic checks as errors
 ~/miniconda3/envs/env_isaacsim/bin/python env_hil/build_usd.py --all   # USD scenes
 ~/miniconda3/envs/env_isaacsim/bin/python env_hil/run_case.py --scenario cross --show isaac   # live in Isaac Sim (add --set vlm.backend=local)
 ```
+
+Answer protocols (config vlm.protocol; env_hil/scenario.py PROTOCOLS): direct (one word), reason (sign row, then
+"Action: X"), cot (1-2 sentences, then "Action: X"), json (structured row / arrow / action). Every backend uses the
+same question, parser and stop condition (generation ends at the final action or vlm.max_new); the latency is the
+time to that token and meta.n_out the tokens generated. The policies plan with vlm.n_act output tokens (auto: per
+protocol; policy.n_out=online: a quantile of the lengths actually seen), latency / energy for any length
+interpolated from the 1/8/16/32-token measurements (methods/problem.py). Route files saved before the legibility
+settings (profiles: sign_z, legibility_px, res_auto) keep their original signs and D_safe; regenerate with
+`gen_routes.py --mode custom --n 10 --regenerate` for readable signs (then rerun the baselines).
 
 New method: add a function `(F, scen) -> {scenario: (cpu, gpu)}` under `methods/` and register it in
 `POLICIES` (methods/baselines.py); `exps/eval_baselines.py` evaluates every registered policy.

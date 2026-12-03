@@ -3,7 +3,10 @@
 At the start of the run and after every answer, the robot heads for its next decision node; the policy
 then picks the DVFS point and cruise speed for that segment from the event
     w = (N_vis, N_txt) of the node's input (scenario `workload`, else camera.res / n_img, vlm.n_txt),
-    n_act = vlm.n_act, D_safe = the node's (else config D_safe),
+    n_act = the output length until the final action: vlm.n_act (auto: the answer protocol's default), or with
+            policy.n_out = online the policy.q_out-quantile of the lengths the VLM actually generated so far in
+            the run (observe(); vlm.n_act until 3 are seen). Latency / energy for any length: methods.problem,
+    D_safe = the node's (else config D_safe),
     D = policy.D_seg, or with D_seg <= 0 the route length from this trigger to the next one (map known)
 The VLM backend switches to the point (idle power follows it), and the robot cruises at v until the next
 decision (corner / aisle / goal limits still apply). policy.name = none keeps config speed and vlm.cpu/gpu.
@@ -13,6 +16,8 @@ rule), plus policy.l_net, the network round trip of a remote VLM (frames up, ans
 of the profiled board latency. For back-to-back decisions the policy plans with the distance actually left to the boundary.
 """
 from functools import lru_cache
+
+import numpy as np
 
 from methods.enve import EnVE, Oracle, Profile
 from methods.joint_baselines import BASELINES
@@ -34,7 +39,9 @@ class ClosedLoopPolicy:
         name = pc["name"]
         if name not in POLICIES:
             raise SystemExit(f"unknown policy {name!r}; have none, {', '.join(POLICIES)}")
-        self.prof = _profile(int(pc["cpu"]), float(pc["q"]), (int(v["n_act"]),))
+        from env_hil.vlm import resolve_tokens
+        _, _, n_act = resolve_tokens(v)
+        self.prof = _profile(int(pc["cpu"]), float(pc["q"]), (n_act,))
         # reaction time: actuation delay + sampling (query at the next camera frame, brake decision at the
         # next control tick)
         # + the network round trip when the VLM runs on the board over the network (policy.l_net, measured)
@@ -45,9 +52,19 @@ class ClosedLoopPolicy:
                            t_act=t_react, margin=float(rb["margin"]))
         self.pol = POLICIES[name](self.prof, self.robot)
         self.name, self.cfg = name, cfg
-        self.n_act = int(v["n_act"])
+        self.n_act0 = self.n_act = n_act
+        self.n_out_mode, self.q_out = str(pc.get("n_out", "config")), float(pc.get("q_out", 0.9))
+        self.seen = []                                   # output lengths generated so far
         self.D_safe, self.D_seg = float(cfg["D_safe"]), float(pc["D_seg"])
         self._seg = {}
+
+    def observe(self, n_out):
+        """Output length of the last answer (tokens actually generated); online mode replans with them."""
+        if n_out is None or not np.isfinite(n_out):
+            return
+        self.seen.append(int(n_out))
+        if self.n_out_mode == "online" and len(self.seen) >= 3:
+            self.n_act = max(1, int(np.ceil(np.quantile(self.seen, self.q_out))))
 
     def event(self, scn, node, D_avail=None):
         res, n_img, n_txt = scn.workload_of(node, self.cfg)

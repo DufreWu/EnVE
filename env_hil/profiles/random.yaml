@@ -19,6 +19,9 @@ instruction: Go to the LAB.
 labels: {style: decoys, decoys: [OFFICE, STORE, LIFT, WC, KITCHEN, ARCHIVE, SERVER, MEETING, PRINT, EXIT]}
 sign_color: "#1F7A4D"
 decor: null
+sign_z: [1.6, 2.7]
+legibility_px: 10
+res_auto: true
 classes:
   easy:
     p: 0.4
@@ -57,4 +60,3 @@ context:
   - Signs hang above the junction, about two metres above the floor, facing the corridor you come from.
   - The camera frames are taken while the robot drives towards the junction, so the sign grows from frame to frame.
   - The answer is used to steer the robot before it reaches the junction, so answer as soon as the sign is clear.
-  - Answer with exactly one of the allowed actions and nothing else.

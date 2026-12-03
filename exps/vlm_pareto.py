@@ -21,6 +21,12 @@ Answer protocols (--protocol; results of both go to the same raw CSV and the sam
     reason   the sign row that leads to the destination first, then "Action: X" (grounding before deciding);
              output budgets --budgets 16 32 tokens: one greedy generation, truncated (greedy output is
              prefix-consistent); no "Action:" within the budget = no answer (wrong)
+    json     structured output {"row", "arrow", "action"}; budgets 32 48 64. Besides the action, the extraction
+             is scored: valid (parseable object with an action), row_ok (the extracted row names the correct
+             branch's destination), arrow_ok (its arrow direction matches the correct branch) ->
+             results/vlm_extract{tag}.csv
+Prompts, parsing and the stop condition are env_hil.scenario.PROTOCOLS / parse_answer / action_done (the same as
+the closed loop); n_out = tokens generated until the action is complete (or the budget).
 accuracy = share of the correct branch (STOP and no answer count as wrong).
 Latency / energy per query:
     --backend local   answers from the local model (transformers, this GPU); latency (time to the n_act-th token)
@@ -52,7 +58,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from env_hil import config as C  # noqa: E402
 from env_hil.gen_routes import ARROW, DIRS, LABELS, SIGN_Z, TURN, _decor, load_profile, r2, rect  # noqa: E402
-from env_hil.scenario import Scenario  # noqa: E402
+from env_hil.scenario import Scenario, action_done  # noqa: E402
 from utils.paths import DATA, PAPER, RESULTS  # noqa: E402
 
 PROFILES = ["random", "office", "warehouse", "hospital"]
@@ -99,10 +105,11 @@ def build_scene(profile, k, seed):
            "instruction": P["instruction"], "wall_h": float(P.get("wall_h", 2.8)), "target": P["target"],
            "generator": {"profile": profile, "corridor_width": w}, "free": [r2(r) for r in free],
            "objects": objects, "start": [0.0, 0.0],
-           "route": {"path": [r2(q)], "boundary": round(w / 2 + 0.5, 3), "hint": hint, "actions": actions}}
+           "route": {"path": [r2(q)], "boundary": round(w / 2 + 0.5, 3), "hint": hint, "actions": actions},
+           "option_order": "node"}
     meta = dict(scene=f"{profile}_{k:02d}", profile=profile, cls=cname, truth=good, n_opts=len(opts),
                 sign_type="range" if P["labels"]["style"] in ("room_ranges", "rack_ranges") else "name",
-                sign_x=float(c[0]), sign=text.replace("\n", " | "))
+                sign_x=float(c[0]), sign=text.replace("\n", " | "), good_label=str(labels[good]))
     return cfg, meta
 
 
@@ -154,36 +161,23 @@ def wilson(k, n, z=1.96):
     return c - h, c + h
 
 
-REASON_FORM = ("Look at the direction sign. First copy the row of the sign that leads to your destination, then "
-               "choose the action from: {actions}. Reply exactly in the form: Row: <sign row>. Action: <action>. "
-               "If no row leads to your destination, reply: Row: none. Action: STOP")
+ARROW_WORD = {"LEFT": {"left"}, "RIGHT": {"right"}, "STRAIGHT": {"up", "straight", "forward", "ahead"}}
 
 
-COT_FORM = ("Think step by step in one or two short sentences: which row of the sign leads to your destination, "
-            "and which way does its arrow point? Then end with: Action: <one of {actions}>")
+def _norm(x):
+    return re.sub(r"[^A-Z0-9]", "", str(x).upper())
 
 
-def reason_question(scn, node, protocol="reason"):
-    """reason: the sign row first (grounding), then the action; cot: one or two free sentences, then the action."""
-    form = COT_FORM if protocol == "cot" else REASON_FORM
-    return f"{scn.instruction} {node.hint} " + form.format(actions=", ".join(scn.allowed(node)))
+def extraction(f, meta):
+    """Scores of a structured answer (scenario.parse_answer fields) against the scene: row_ok, arrow_ok."""
+    row_ok = bool(f["row"]) and _norm(meta["good_label"]) in _norm(f["row"])
+    arrow_ok = bool(f["arrow"]) and f["arrow"].strip(" .").lower() in ARROW_WORD[meta["truth"]]
+    return row_ok, arrow_ok
 
 
-ACTION_RE = re.compile(r"action\W*\s*(LEFT|RIGHT|STRAIGHT|STOP)\b", re.I)
-
-
-def parse_reason(text, node):
-    """The action after 'Action:'; None if the answer stops before it (budget too short) or names no allowed one."""
-    m = ACTION_RE.search(text)
-    if not m:
-        return None
-    a = m.group(1).upper()
-    return a if a in list(node.actions) + ["STOP"] else None
-
-
-def generate_ids(vlm, images, question, max_new, stop_at_action=False):
-    """Greedy generation with the local model: (new token ids, wall time [s]). stop_at_action: stop once an
-    'Action: X' is complete (later tokens cannot change the answer, so truncations stay exact)."""
+def generate_ids(vlm, images, question, max_new, protocol=None):
+    """Greedy generation with the local model: (new token ids, wall time [s]). protocol: stop once its final
+    action is complete (scenario.action_done; later tokens cannot change the answer, so truncations stay exact)."""
     import time
 
     from PIL import Image
@@ -194,7 +188,7 @@ def generate_ids(vlm, images, question, max_new, stop_at_action=False):
             self.n0 = n0
 
         def __call__(self, input_ids, scores, **kw):
-            return bool(ACTION_RE.search(vlm.processor.decode(input_ids[0, self.n0:], skip_special_tokens=True)))
+            return action_done(vlm.processor.decode(input_ids[0, self.n0:], skip_special_tokens=True), protocol)
 
     pil = [Image.fromarray(im) for im in images]
     msgs = [{"role": "user", "content": [{"type": "image"} for _ in pil] + [{"type": "text", "text": question}]}]
@@ -203,7 +197,7 @@ def generate_ids(vlm, images, question, max_new, stop_at_action=False):
     t0 = time.monotonic()
     with vlm.torch.inference_mode():
         n0 = inp["input_ids"].shape[1]
-        stop = StoppingCriteriaList([_Stop(n0)]) if stop_at_action else None
+        stop = StoppingCriteriaList([_Stop(n0)]) if protocol and protocol != "direct" else None
         out = vlm.model.generate(**inp, max_new_tokens=max_new, do_sample=False, stopping_criteria=stop)
     return out[0, n0:].tolist(), time.monotonic() - t0
 
@@ -270,7 +264,7 @@ def run(a, raw_path):
             continue
         scn = Scenario(sc_cfg, None, w=sc_cfg["generator"]["corridor_width"], D=5.0, global_cfg=cfg)
         node = scn.root
-        question = scn.question(node) if a.protocol == "direct" else reason_question(scn, node, a.protocol)
+        question = scn.question(node, a.protocol)
         if viewer is not None:
             viewer.reset(scn, cfg)
         cache = {}
@@ -290,34 +284,39 @@ def run(a, raw_path):
             xs = [round(meta["sign_x"] - (d + j * a.spacing), 3) for j in reversed(range(n))]   # oldest first
             ims = [np.asarray(Image.fromarray(frame(x)).resize((res, res * 3 // 4), Image.LANCZOS)) for x in xs]
             nt = bucket(len(question) / 4)
-            outs = []                                        # (n_act, text, latency, energy)
+            outs = []                                        # (n_act, text, latency, energy, n_out)
             if a.backend == "local":
-                ids, wall = generate_ids(vlm, ims, question, max(bs), stop_at_action=a.protocol != "direct")
+                ids, wall = generate_ids(vlm, ims, question, max(bs), a.protocol)
                 for b in bs:                                 # greedy: the b-token answer is a prefix
                     L, E = tabs[b].loc[(res, n, nt), ["L", "E"]]
-                    outs.append((b, vlm.processor.decode(ids[:b], skip_special_tokens=True), L, E))
+                    outs.append((b, vlm.processor.decode(ids[:b], skip_special_tokens=True), L, E, min(len(ids), b)))
             elif a.backend == "gguf":
                 import time
                 t0 = time.monotonic()
-                stop = (lambda toks: bool(ACTION_RE.search(detok(toks)))) if a.protocol != "direct" else None
+                stop = (lambda toks: action_done(detok(toks), a.protocol)) if a.protocol != "direct" else None
                 r = vlm.run([np.ascontiguousarray(im) for im in ims],
                             SYSTEM + vlm.marker * len(ims) + question + TAIL, max(bs), stop=stop)
                 wall = time.monotonic() - t0
                 for b in bs:
                     L, E = tabs[b].loc[(res, n, nt), ["L", "E"]]
-                    outs.append((b, detok(r["tokens"][:b]), L, E))
+                    outs.append((b, detok(r["tokens"][:b]), L, E, min(len(r["tokens"]), b)))
             else:
                 vlm.set_workload((res, res * 3 // 4), n, 0)
                 wall = np.nan
                 for b in bs:                                 # measured per output budget on the board
                     vlm.n_act = b
+                    vlm.set_protocol(a.protocol, b)
                     r = vlm.query(scn, node, ims)
-                    outs.append((b, r.text, r.meta["board_s"], r.energy_j))
-            for b, text, L, E in outs:
-                ans = scn.parse(text, node) if a.protocol == "direct" else parse_reason(text, node)
+                    outs.append((b, r.text, r.meta["board_s"], r.energy_j, r.meta.get("n_out", b)))
+            for b, text, L, E, n_out in outs:
+                f = scn.parse_full(text, node, a.protocol)
+                ans = f["action"]
+                row_ok, arrow_ok = extraction(f, meta) if a.protocol == "json" else (np.nan, np.nan)
                 rows.append(dict(**meta, dist=d, res=res, n_img=n, protocol=a.protocol, n_act=b, n_txt=nt,
                                  prompt_chars=len(question), answer=ans, correct=ans == meta["truth"],
-                                 text=text.strip().replace("\n", " ")[:100], L=float(L), E=float(E), local_s=wall))
+                                 text=text.strip().replace("\n", " ")[:160], L=float(L), E=float(E), local_s=wall,
+                                 n_out=n_out, valid=f["valid"], row=f["row"], arrow=f["arrow"], row_ok=row_ok,
+                                 arrow_ok=arrow_ok))
             n_run += 1
         D = pd.DataFrame(rows)
         if raw_path.exists():                               # same column order as the file
@@ -342,7 +341,7 @@ def analyze(a, raw_path):
     R = fill_protocol(pd.read_csv(raw_path))
     R = R[R.dist.isin(a.dist) & R.res.isin(a.res) & R.n_img.isin(a.n_img)]
     R["out"] = np.where(R.protocol == "direct", "1 word", R.protocol + " " + R.n_act.astype(str))
-    order = {"direct": 0, "reason": 1, "cot": 2}
+    order = {"direct": 0, "reason": 1, "json": 2, "cot": 3}
     outs = sorted(R.out.unique(), key=lambda o: (order[o.split()[0]] if o != "1 word" else 0,
                                                  int(o.split()[-1]) if o != "1 word" else 0))
     n_sc = R.scene.nunique()
@@ -373,6 +372,18 @@ def analyze(a, raw_path):
               f"{r.groupby('truth').correct.mean().round(2).to_dict()}")
     print("\nby profile x output (all distances):")
     print(R.pivot_table(index="profile", columns="out", values="correct", aggfunc="mean")[outs].round(2).to_string())
+    J = R[R.protocol == "json"]
+    if len(J):                                         # structured extraction accuracy
+        X = J.groupby(["out", "dist"]).agg(n=("correct", "size"), valid=("valid", "mean"), row_ok=("row_ok", "mean"),
+                                           arrow_ok=("arrow_ok", "mean"), action=("correct", "mean"),
+                                           n_out=("n_out", "mean")).reset_index()
+        both = J[J.row_ok.astype(bool)]
+        X = X.merge(both.groupby(["out", "dist"]).correct.mean().rename("action_if_row_ok").reset_index(),
+                    how="left", on=["out", "dist"])
+        X.to_csv(RESULTS / f"vlm_extract{a.tag}.csv", index=False)
+        print("\nstructured extraction (json): valid object, correct row / arrow, correct action, action when the "
+              "row is right")
+        print(X.round(2).to_string(index=False))
     print("\nPareto set per distance (accuracy up, latency down, energy down):")
     print(S[S.pareto][["dist", "config", "acc", "acc_lo", "acc_hi", "L", "E"]].round(3).to_string(index=False))
 
@@ -455,9 +466,9 @@ def main():
     p.add_argument("--cpu", type=int, default=1984)
     p.add_argument("--gpu", type=int, default=918)
     p.add_argument("--n-act", type=int, default=8, help="direct protocol: output tokens before the robot acts")
-    p.add_argument("--protocol", choices=["direct", "reason", "cot"], default="direct",
+    p.add_argument("--protocol", choices=["direct", "reason", "cot", "json"], default="direct",
                    help="direct: one-word action; reason: sign row, then 'Action: X'; cot: one or two free "
-                        "sentences, then 'Action: X' (--budgets output tokens)")
+                        "sentences, then 'Action: X'; json: structured row / arrow / action (--budgets output tokens)")
     p.add_argument("--budgets", type=int, nargs="*", default=None, help="reason / cot: output-token budgets "
                    "(Jetson measured 1, 8, 16, 32; larger ones extrapolated); default reason 16 32, cot 16 32 48 64 96")
     p.add_argument("--seed", type=int, default=0)
@@ -478,7 +489,7 @@ def main():
     a = p.parse_args()
     a.tag = f"_{a.tag}" if a.tag else ""
     if a.budgets is None:
-        a.budgets = [16, 32, 48, 64, 96] if a.protocol == "cot" else [16, 32]
+        a.budgets = {"cot": [16, 32, 48, 64, 96], "json": [32, 48, 64]}.get(a.protocol, [16, 32])
     raw = RESULTS / f"vlm_pareto_raw{a.tag}.csv"
     if a.restart and raw.exists():
         raw.unlink()

@@ -39,6 +39,94 @@ SCENARIOS = HERE / "scenarios"
 CELL = 0.1          # map grid [m]
 STOP = "STOP"
 
+ACTIONS = ["LEFT", "STRAIGHT", "RIGHT", STOP]           # prompt order of the options
+
+# ----- answer protocols ---------------------------------------------------------------------------------
+# How the VLM answers a decision: the question form, how the action is read from the output, and when the
+# answer is final (generation stops there: later tokens cannot change the action, so the robot can act).
+#   direct   one word; the first offered action named in the output
+#   reason   the sign row that leads to the destination, then "Action: X" (grounding before deciding)
+#   cot      one or two free sentences, then "Action: X"
+#   json     structured output {"row": ..., "arrow": ..., "action": ...}; row / arrow are scored separately
+#            (exps/vlm_pareto.py: extraction accuracy)
+PROTOCOLS = {
+    "direct": None,          # the scenario's / config's vlm.question
+    "reason": ("Look at the direction sign. First copy the row of the sign that leads to your destination, then "
+               "choose the action from: {actions}. Reply exactly in the form: Row: <sign row>. Action: <action>. "
+               "If no row leads to your destination, reply: Row: none. Action: STOP"),
+    "cot": ("Think step by step in one or two short sentences: which row of the sign leads to your destination, "
+            "and which way does its arrow point? Then end with: Action: <one of {actions}>"),
+    "json": ('Read the direction sign. Reply with one JSON object and nothing else: {"row": "<the sign row that '
+             'leads to your destination, or none>", "arrow": "<left, right, up or none>", "action": "<one of '
+             '{actions}>"}'),
+}
+_ACTION_RE = re.compile(r"action\W*\s*(LEFT|RIGHT|STRAIGHT|STOP|UP|FORWARD|AHEAD)\b", re.I)
+_JSON_ACTION_RE = re.compile(r'"action"\s*:\s*"\s*(LEFT|RIGHT|STRAIGHT|STOP|UP|FORWARD|AHEAD)\b', re.I)
+_SYN = {"UP": "STRAIGHT", "FORWARD": "STRAIGHT", "AHEAD": "STRAIGHT"}     # the sign's up arrow = straight on
+_WORD_RE = re.compile(r"\b(LEFT|RIGHT|STRAIGHT|STOP)\b", re.I)
+
+
+def protocol_form(protocol):
+    if protocol not in PROTOCOLS:
+        raise ValueError(f"unknown answer protocol {protocol!r}; have {', '.join(PROTOCOLS)}")
+    return PROTOCOLS[protocol]
+
+
+def action_done(text, protocol):
+    """True once the output contains its final action (stop condition of the generation)."""
+    if protocol == "direct":
+        return bool(_WORD_RE.search(text))
+    if protocol == "json":
+        return bool(_JSON_ACTION_RE.search(text))
+    protocol_form(protocol)
+    return bool(_ACTION_RE.search(text))
+
+
+def parse_answer(text, options, protocol="direct"):
+    """{action, valid, row, arrow} of a VLM output. action: the protocol's final action if it is one of
+    `options`, else None. valid: the output has the protocol's form (direct: an action word; reason / cot:
+    "Action: X"; json: a parseable object with an action). row / arrow: json only."""
+    import json
+
+    out = dict(action=None, valid=False, row=None, arrow=None)
+    if protocol == "direct":
+        hits = [(m.start(), m.group(1).upper()) for m in _WORD_RE.finditer(text) if m.group(1).upper() in options]
+        out["valid"] = bool(_WORD_RE.search(text))
+        out["action"] = min(hits)[1] if hits else None
+        return out
+    if protocol == "json":
+        i, obj = text.find("{"), None
+        if i >= 0:
+            j = text.find("}", i)
+            try:
+                obj = json.loads(text[i:j + 1]) if j > i else None
+            except ValueError:
+                obj = None
+        if isinstance(obj, dict):
+            out["row"] = str(obj.get("row", "")).strip() or None
+            out["arrow"] = str(obj.get("arrow", "")).strip().lower() or None
+            a = str(obj.get("action", "")).strip().upper()
+            a = _SYN.get(a, a)
+            out["valid"] = a in ACTIONS
+        else:                    # stopped at the action (object not closed) or malformed: the fields one by one
+            m = _JSON_ACTION_RE.search(text)
+            a = _SYN.get(m.group(1).upper(), m.group(1).upper()) if m else ""
+            for k in ("row", "arrow"):
+                f = re.search(rf'"{k}"\s*:\s*"([^"]*)"', text)
+                out[k] = (f.group(1).strip() or None) if f else None
+            if out["arrow"]:
+                out["arrow"] = out["arrow"].lower()
+            out["valid"] = bool(m) and text.lstrip().startswith(("{", "```"))
+        out["action"] = a if a in options else None
+        return out
+    protocol_form(protocol)
+    m = _ACTION_RE.search(text)
+    if m:
+        a = _SYN.get(m.group(1).upper(), m.group(1).upper())
+        out["valid"], out["action"] = True, (a if a in options else None)
+    return out
+
+
 _OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv,
         ast.Pow: operator.pow, ast.USub: operator.neg, ast.UAdd: operator.pos}
 
@@ -157,6 +245,7 @@ class Scenario:
         if self.target not in self.root.goals:
             raise ValueError(f"{self.name}: target {self.target!r} not among goals {sorted(self.root.goals)}")
         self.instruction = cfg["instruction"]
+        self.option_order = cfg.get("option_order")     # "node": options in node.actions order (own shuffle)
         g = global_cfg or {}
         self._question = cfg.get("question", g.get("vlm", {}).get("question",
                                  "{instruction} {hint} Choose the next navigation action: {actions}."))
@@ -222,26 +311,38 @@ class Scenario:
         return list(node.actions) + [STOP]
 
     def truth(self, node):
-        """Correct action at a decision node (towards the target goal)."""
-        return next(a for a, s in node.actions.items() if self.target in s.goals)
+        """Correct action at a decision node (towards the target goal); None off the route (after a wrong
+        branch, no action leads to the target)."""
+        return next((a for a, s in node.actions.items() if self.target in s.goals), None)
 
-    def options(self, node):
-        """Allowed actions in a fixed order for the prompt. node.actions lists the correct branch last (route
-        generator), so listing them in that order would put the answer at a fixed position (just before STOP)."""
-        return sorted(self.allowed(node), key=["LEFT", "STRAIGHT", "RIGHT", STOP].index)
+    def options(self, node, exclude=()):
+        """Allowed actions in a fixed order for the prompt, without `exclude` (branches already tried).
+        node.actions lists the correct branch last (route generator), so listing them in that order would put
+        the answer at a fixed position (just before STOP)."""
+        acts = [a for a in self.allowed(node) if a not in exclude]
+        return acts if self.option_order == "node" else sorted(acts, key=ACTIONS.index)
 
-    def question(self, node):
-        return self._question.format(instruction=self.instruction, hint=node.hint,
-                                     actions=", ".join(self.options(node))).replace("  ", " ")
+    def question(self, node, protocol="direct", exclude=()):
+        """The VLM question at a decision node for an answer protocol (PROTOCOLS). direct uses the scenario's /
+        config's question template; the others the instruction + hint + the protocol's answer form."""
+        acts = ", ".join(self.options(node, exclude))
+        hint = node.hint
+        if exclude:                  # recovery: before the answer form, so the form stays the last instruction
+            hint += (f" You already drove into the {' and the '.join(sorted(exclude))} branch here; "
+                     f"{'they are dead ends' if len(exclude) > 1 else 'it is a dead end'}, so choose another way.")
+        if protocol == "direct":
+            q = self._question.format(instruction=self.instruction, hint=hint, actions=acts)
+        else:
+            q = f"{self.instruction} {hint} " + protocol_form(protocol).replace("{actions}", acts)
+        return q.replace("  ", " ")
 
-    def parse(self, text, node):
-        """First allowed action named in the VLM output, or None."""
-        hits = []
-        for a in self.allowed(node):
-            m = re.search(rf"(?i)\b{a}\b", text)
-            if m:
-                hits.append((m.start(), a))
-        return min(hits)[1] if hits else None
+    def parse(self, text, node, protocol="direct", exclude=()):
+        """Navigation action of a VLM output under `protocol`, restricted to the offered options, or None."""
+        return parse_answer(text, self.options(node, exclude), protocol)["action"]
+
+    def parse_full(self, text, node, protocol="direct", exclude=()):
+        """parse_answer for this node: {action, valid, row, arrow}."""
+        return parse_answer(text, self.options(node, exclude), protocol)
 
     def decision_nodes(self, node=None):
         node = node or self.root
