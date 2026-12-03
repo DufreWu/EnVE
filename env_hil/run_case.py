@@ -70,6 +70,9 @@ def row(ep, point):
     return dict(scenario=ep.scenario, **point, outcome=ep.outcome, v=ep.v, gpu=gpus, goal=ep.goal, n_query=len(ep.queries), acc=acc,
                 answers="/".join(str(q.answer) for q in ep.queries), truth="/".join(q.truth for q in ep.queries),
                 vlm_text=" | ".join(q.text for q in ep.queries), L=ep.latency, braked=ep.braked,
+                n_brake=ep.n_brake, t_stop=ep.t_stop,
+                L_board=np.nanmean([q.meta.get("board_s", np.nan) for q in ep.queries]) if ep.queries else np.nan,
+                L_net=np.nanmean([q.meta.get("overhead_s", np.nan) for q in ep.queries]) if ep.queries else np.nan,
                 T=ep.t_total, dist=ep.dist, E_req=ep.e_req, E_idle=ep.e_idle, E_mech=ep.e_mech,
                 E_tot=ep.e_total, J_per_m=ep.j_per_m, min_gap=ep.min_gap, min_clear=ep.min_clear, rtf=ep.rtf)
 
@@ -253,7 +256,8 @@ def main():
     else:
         keys = ["scenario"] + list(points[0][0])
         g = R.groupby(keys, sort=False).agg(
-            v=("v", "mean"), L=("L", "mean"), brake=("braked", "mean"), T=("T", "mean"), E_req=("E_req", "mean"),
+            v=("v", "mean"), L=("L", "mean"), L_net=("L_net", "mean"), brake=("braked", "mean"),
+            n_brake=("n_brake", "mean"), t_stop=("t_stop", "mean"), T=("T", "mean"), E_req=("E_req", "mean"),
             E_idle=("E_idle", "mean"), E_mech=("E_mech", "mean"), J_per_m=("J_per_m", "mean"),
             acc=("acc", "mean"), success=("outcome", lambda o: (o == "success").mean()),
             collision=("outcome", lambda o: (o == "collision").mean()))

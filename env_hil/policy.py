@@ -9,7 +9,8 @@ The VLM backend switches to the point (idle power follows it), and the robot cru
 decision (corner / aisle / goal limits still apply). policy.name = none keeps config speed and vlm.cpu/gpu.
 The constraint defaults to `braking`, the stop rule the robot actually uses (env_hil.robot), with the
 reaction time t_act + one camera period + one control period (sampling of the trigger and of the brake
-rule). For back-to-back decisions the policy plans with the distance actually left to the boundary.
+rule), plus policy.l_net, the network round trip of a remote VLM (frames up, answer down), which comes on top
+of the profiled board latency. For back-to-back decisions the policy plans with the distance actually left to the boundary.
 """
 from functools import lru_cache
 
@@ -36,7 +37,9 @@ class ClosedLoopPolicy:
         self.prof = _profile(int(pc["cpu"]), float(pc["q"]), (int(v["n_act"]),))
         # reaction time: actuation delay + sampling (query at the next camera frame, brake decision at the
         # next control tick)
-        t_react = float(rb["t_act"]) + 1 / float(cfg["camera"]["hz"]) + 1 / float(cfg["rates"]["control_hz"])
+        # + the network round trip when the VLM runs on the board over the network (policy.l_net, measured)
+        t_react = (float(rb["t_act"]) + 1 / float(cfg["camera"]["hz"]) + 1 / float(cfg["rates"]["control_hz"])
+                   + float(pc.get("l_net", 0.0)))
         self.robot = Robot(mech=tuple(rb["mech"]), v_min=float(pc["v_min"]), v_max=float(pc["v_max"]),
                            v_nom=float(cfg["speed"]), constraint=pc["constraint"], a=float(rb["a_max"]),
                            t_act=t_react, margin=float(rb["margin"]))

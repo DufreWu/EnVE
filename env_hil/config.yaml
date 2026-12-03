@@ -51,6 +51,8 @@ vlm:
                               # remote (VLM on the board via env_hil/vlm_server.py, simulator on this PC)
   url: http://192.168.55.1:8765   # remote: VLM server on the Jetson (USB device mode address by default)
   timeout: 60                 # remote: seconds per request
+  follow: vlm                 # vlm: the robot acts on the VLM's answer | truth: on the correct action (the
+                              # request still runs and is scored; same path for every policy)
   local_model: Qwen/Qwen2.5-VL-3B-Instruct   # local backend: HF id or path
   local_device: auto          # auto (GPU if torch supports it, else CPU) | cuda | cpu
   cpu: 1984                   # [MHz]; cpu = gpu = 0 -> stock governors
@@ -70,3 +72,5 @@ policy:                       # joint GPU-clock / speed policy per decision (met
   D_seg: 0                    # [m] segment length planned for; <= 0: route length to the next decision
   constraint: braking         # braking (the robot's stop rule) | paper (v L <= D_safe)
   q: 1.0                      # latency quantile planned with (1 = slowest measured repetition)
+  l_net: 0.0                  # [s] network round trip on top of the profiled board latency (remote VLM);
+                              # measured L_net in run_case output (Wi-Fi to the Orin NX: ~0.25-0.35 s)

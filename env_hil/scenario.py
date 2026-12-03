@@ -225,9 +225,14 @@ class Scenario:
         """Correct action at a decision node (towards the target goal)."""
         return next(a for a, s in node.actions.items() if self.target in s.goals)
 
+    def options(self, node):
+        """Allowed actions in a fixed order for the prompt. node.actions lists the correct branch last (route
+        generator), so listing them in that order would put the answer at a fixed position (just before STOP)."""
+        return sorted(self.allowed(node), key=["LEFT", "STRAIGHT", "RIGHT", STOP].index)
+
     def question(self, node):
         return self._question.format(instruction=self.instruction, hint=node.hint,
-                                     actions=", ".join(self.allowed(node))).replace("  ", " ")
+                                     actions=", ".join(self.options(node))).replace("  ", " ")
 
     def parse(self, text, node):
         """First allowed action named in the VLM output, or None."""

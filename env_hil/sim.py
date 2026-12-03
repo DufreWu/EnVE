@@ -7,6 +7,9 @@ so far; at each decision node the query is sent at the first camera frame after 
 at the node's input size (scenario `workload`, else config camera / vlm.n_txt), and only one query runs at a
 time (a node right after another one is queried as soon as the previous answer is in). The answer is
 LEFT / RIGHT / STRAIGHT (extends the route) or STOP (the robot stops; episode ends).
+With vlm.follow = truth (config) the robot takes the correct action whatever the VLM answered: the request,
+its timing and its energy stay real and the answer is still logged and scored, but every policy drives the
+same path (comparing policies on hardware without the VLM's accuracy noise).
 
 Two timing modes:
     event (default)  sim time; the answer arrives at t_send + measured latency. Fast, deterministic.
@@ -44,6 +47,7 @@ class Query:
     text: str = ""
     point: tuple = ()           # DVFS point (cpu, gpu) of the request
     v_plan: float = np.nan      # cruise speed chosen for the segment of this decision
+    meta: dict = field(default_factory=dict)   # backend extras (remote: board_s, overhead_s)
 
 
 @dataclass
@@ -64,6 +68,8 @@ class Episode:
     min_clear: float        # smallest LiDAR range [m]
     rtf: float              # achieved real-time factor (realtime mode), else nan
     traj: dict = field(repr=False, default_factory=dict)
+    n_brake: int = 0        # brakings for a late answer
+    t_stop: float = 0.0     # time standing still waiting for an answer [s]
 
     @property
     def e_comp(self):
@@ -89,6 +95,7 @@ def run_episode(scn, cfg, vlm, realtime=False, t_max=None, viewer=None, pace=Fal
     if t_max is None:                                # long generated routes: scale with the route length
         t_max = max(300.0, 120.0 + scn.route_to().length / 0.3)
     v_cruise, D = float(cfg["speed"]), float(cfg["D_safe"])
+    follow_truth = cfg["vlm"].get("follow", "vlm") == "truth"
     cam, rates = cfg["camera"], cfg["rates"]
     W, H = image_size(cfg)
     dt = 1.0 / rates["physics_hz"]
@@ -123,6 +130,7 @@ def run_episode(scn, cfg, vlm, realtime=False, t_max=None, viewer=None, pace=Fal
     frames = deque(maxlen=n_img_max)                 # (t, x, y, th, image or None) at camera ticks
     queries, pending, thread_box = [], None, {}
     braking = braked = stop_req = failed = collided = False
+    n_brake, t_stop = 0, 0.0
     min_gap, min_clear = np.inf, np.inf
     e_mech = dist = 0.0
     T, X, Y, V = [], [], [], []
@@ -186,14 +194,15 @@ def run_episode(scn, cfg, vlm, realtime=False, t_max=None, viewer=None, pace=Fal
                 q, n = pending[0], pending[1]
                 r = thread_box["res"] if realtime else pending[3]
                 q.latency = (t - q.t_send) if realtime else r.latency_s
-                q.answer, q.energy, q.text = r.answer, r.energy_j, r.text
+                q.answer, q.energy, q.text, q.meta = r.answer, r.energy_j, r.text, dict(r.meta)
                 pending = None
-                if r.answer is None or (r.answer != STOP and r.answer not in n.actions):
+                act = q.truth if follow_truth else r.answer     # truth: same path for every policy
+                if act is None or (act != STOP and act not in n.actions):
                     failed = True
-                elif r.answer == STOP:
+                elif act == STOP:
                     stop_req = True
                 else:
-                    child = n.actions[r.answer]
+                    child = n.actions[act]
                     s0 = path.length
                     path = path.extend(child.path)
                     limits.append((s0, path.length, child.v_max))
@@ -211,6 +220,7 @@ def run_episode(scn, cfg, vlm, realtime=False, t_max=None, viewer=None, pace=Fal
                 min_gap = min(min_gap, gap)
                 if not braking and gap <= rb.stop_dist(vel):
                     braking = True                       # late answer: stop short of the boundary
+                    n_brake += vel > 0
             v_lim = v_cruise
             for s0, s1, vm in limits:                    # speed limits, approached at a_max
                 if np.isfinite(vm) and s < s1:
@@ -241,6 +251,8 @@ def run_episode(scn, cfg, vlm, realtime=False, t_max=None, viewer=None, pace=Fal
         y += vel * np.sin(th) * dt
         th += om * dt
         e_mech += rb.p_mech(vel) * dt
+        if braking and vel < 1e-3 and pending is not None:
+            t_stop += dt
         if pending is None:                            # board idle at the current DVFS point
             e_idle += vlm.p_idle * dt
         dist += vel * dt
@@ -285,4 +297,4 @@ def run_episode(scn, cfg, vlm, realtime=False, t_max=None, viewer=None, pace=Fal
                    dist, e_req, e_idle, e_mech, min_gap, min_clear, rtf,
                    dict(t=np.array(T), x=np.array(X), y=np.array(Y), v=np.array(V),
                         q=[(q.t_send, q.t_send + q.latency, q.answer) for q in queries],
-                        plans=[(tp, pt[1], v) for tp, pt, v in plans]))
+                        plans=[(tp, pt[1], v) for tp, pt, v in plans]), n_brake=int(n_brake), t_stop=float(t_stop))

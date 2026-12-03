@@ -13,3 +13,11 @@ paper/*.blg
 env_hil/scenes/_view/
 env_hil/scenes/routes/
 workloads/vlm_models/
+
+# models / weights (never commit)
+workloads/
+*.gguf
+*.safetensors
+*.pt
+*.bin
+*.h5
