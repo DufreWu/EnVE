@@ -1,0 +1,402 @@
+name: office_006
+site: office
+seed: 6
+rng_seed: 6
+corridor_width: 2.0
+length: 323.21
+n_events: 14
+waypoints:
+- - 0.0
+  - 0.0
+- - 12.953
+  - 0.0
+- - 12.953
+  - 28.757
+- - 28.392
+  - 28.757
+- - 28.392
+  - 22.343
+- - 46.222
+  - 22.343
+- - 46.222
+  - 3.526
+- - 33.423
+  - 3.526
+- - 33.423
+  - -16.553
+- - 43.401
+  - -16.553
+- - 43.401
+  - -36.37
+- - 56.919
+  - -36.37
+- - 56.919
+  - -23.026
+- - 84.086
+  - -23.026
+- - 84.086
+  - -5.867
+- - 101.136
+  - -5.867
+- - 101.136
+  - -18.801
+- - 120.152
+  - -18.801
+- - 120.152
+  - -6.599
+- - 104.611
+  - -6.599
+- - 104.611
+  - 5.799
+legs:
+- length: 12.953
+  kind: decision
+- length: 28.757
+  kind: decision
+- length: 15.439
+  kind: decision
+- length: 6.414
+  kind: corner
+- length: 17.83
+  kind: decision
+- length: 18.817
+  kind: decision
+- length: 12.799
+  kind: corner
+- length: 20.079
+  kind: decision
+- length: 9.978
+  kind: corner
+- length: 19.817
+  kind: decision
+- length: 13.517
+  kind: decision
+- length: 13.344
+  kind: decision
+- length: 27.167
+  kind: decision
+- length: 17.158
+  kind: decision
+- length: 17.05
+  kind: decision
+- length: 12.933
+  kind: corner
+- length: 19.016
+  kind: decision
+- length: 12.201
+  kind: corner
+- length: 15.541
+  kind: decision
+- length: 12.398
+  kind: goal
+events:
+- leg: 0
+  junction_xy:
+  - 12.953
+  - 0.0
+  s_boundary: 11.453
+  D_safe: 7.602
+  approach: 11.453
+  sign_text_h: 0.339
+  cls: hard
+  res: 448
+  res_class: 448
+  n_img: 1
+  n_txt: 128
+  n_act: 32
+  inp: 448x336 x1 t128
+  v_max: 2.0
+  slow: false
+  trigger_s: 3.851
+  D: 11.453
+- leg: 1
+  junction_xy:
+  - 12.953
+  - 28.757
+  s_boundary: 40.209
+  D_safe: 3.583
+  approach: 27.257
+  sign_text_h: 0.213
+  cls: medium
+  res: 336
+  res_class: 336
+  n_img: 1
+  n_txt: 128
+  n_act: 16
+  inp: 336x252 x1 t128
+  v_max: 2.0
+  slow: false
+  trigger_s: 36.626
+  D: 28.756
+- leg: 2
+  junction_xy:
+  - 28.392
+  - 28.757
+  s_boundary: 55.649
+  D_safe: 9.47
+  approach: 13.939
+  sign_text_h: 0.423
+  cls: hard
+  res: 448
+  res_class: 448
+  n_img: 1
+  n_txt: 128
+  n_act: 32
+  inp: 448x336 x1 t128
+  v_max: 2.0
+  slow: false
+  trigger_s: 46.179
+  D: 15.44
+- leg: 4
+  junction_xy:
+  - 46.222
+  - 22.343
+  s_boundary: 79.893
+  D_safe: 6.899
+  approach: 16.33
+  sign_text_h: 0.411
+  cls: medium
+  res: 336
+  res_class: 336
+  n_img: 1
+  n_txt: 128
+  n_act: 16
+  inp: 336x252 x1 t128
+  v_max: 2.0
+  slow: false
+  trigger_s: 72.994
+  D: 24.244
+- leg: 5
+  junction_xy:
+  - 46.222
+  - 3.526
+  s_boundary: 98.71
+  D_safe: 3.448
+  approach: 17.317
+  sign_text_h: 0.308
+  cls: easy
+  res: 224
+  res_class: 224
+  n_img: 1
+  n_txt: 32
+  n_act: 8
+  inp: 224x168 x1 t32
+  v_max: 2.0
+  slow: false
+  trigger_s: 95.262
+  D: 18.817
+- leg: 7
+  junction_xy:
+  - 33.423
+  - -16.553
+  s_boundary: 131.588
+  D_safe: 4.101
+  approach: 18.579
+  sign_text_h: 0.244
+  cls: medium
+  res: 336
+  res_class: 336
+  n_img: 1
+  n_txt: 128
+  n_act: 16
+  inp: 336x252 x1 t128
+  v_max: 2.0
+  slow: false
+  trigger_s: 127.487
+  D: 32.878
+- leg: 9
+  junction_xy:
+  - 43.401
+  - -36.37
+  s_boundary: 161.383
+  D_safe: 7.529
+  approach: 18.317
+  sign_text_h: 0.448
+  cls: medium
+  res: 336
+  res_class: 336
+  n_img: 1
+  n_txt: 128
+  n_act: 16
+  inp: 336x252 x1 t128
+  v_max: 2.0
+  slow: false
+  trigger_s: 153.854
+  D: 29.795
+- leg: 10
+  junction_xy:
+  - 56.919
+  - -36.37
+  s_boundary: 174.9
+  D_safe: 4.114
+  approach: 12.017
+  sign_text_h: 0.367
+  cls: easy
+  res: 224
+  res_class: 224
+  n_img: 1
+  n_txt: 32
+  n_act: 8
+  inp: 224x168 x1 t32
+  v_max: 2.0
+  slow: false
+  trigger_s: 170.786
+  D: 13.517
+- leg: 11
+  junction_xy:
+  - 56.919
+  - -23.026
+  s_boundary: 188.245
+  D_safe: 6.664
+  approach: 11.844
+  sign_text_h: 0.298
+  cls: hard
+  res: 448
+  res_class: 448
+  n_img: 1
+  n_txt: 128
+  n_act: 32
+  inp: 448x336 x1 t128
+  v_max: 2.0
+  slow: false
+  trigger_s: 181.581
+  D: 13.345
+- leg: 12
+  junction_xy:
+  - 84.086
+  - -23.026
+  s_boundary: 215.412
+  D_safe: 3.301
+  approach: 25.667
+  sign_text_h: 0.196
+  cls: medium
+  res: 336
+  res_class: 336
+  n_img: 1
+  n_txt: 128
+  n_act: 16
+  inp: 336x252 x1 t128
+  v_max: 2.0
+  slow: false
+  trigger_s: 212.111
+  D: 27.167
+- leg: 13
+  junction_xy:
+  - 84.086
+  - -5.867
+  s_boundary: 232.57
+  D_safe: 5.127
+  approach: 15.658
+  sign_text_h: 0.229
+  cls: hard
+  res: 448
+  res_class: 448
+  n_img: 1
+  n_txt: 128
+  n_act: 32
+  inp: 448x336 x1 t128
+  v_max: 2.0
+  slow: false
+  trigger_s: 227.443
+  D: 17.158
+- leg: 14
+  junction_xy:
+  - 101.136
+  - -5.867
+  s_boundary: 249.62
+  D_safe: 2.947
+  approach: 15.55
+  sign_text_h: 0.175
+  cls: easy
+  res: 336
+  res_class: 224
+  n_img: 1
+  n_txt: 32
+  n_act: 8
+  inp: 336x252 x1 t32
+  v_max: 2.0
+  slow: false
+  trigger_s: 246.673
+  D: 17.05
+- leg: 16
+  junction_xy:
+  - 120.152
+  - -18.801
+  s_boundary: 281.57
+  D_safe: 3.527
+  approach: 17.516
+  sign_text_h: 0.21
+  cls: medium
+  res: 336
+  res_class: 336
+  n_img: 1
+  n_txt: 128
+  n_act: 16
+  inp: 336x252 x1 t128
+  v_max: 2.0
+  slow: false
+  trigger_s: 278.043
+  D: 31.95
+- leg: 18
+  junction_xy:
+  - 104.611
+  - -6.599
+  s_boundary: 309.312
+  D_safe: 2.305
+  approach: 14.041
+  sign_text_h: 0.206
+  cls: easy
+  res: 224
+  res_class: 224
+  n_img: 1
+  n_txt: 32
+  n_act: 8
+  inp: 224x168 x1 t32
+  v_max: 2.0
+  slow: false
+  trigger_s: 307.007
+  D: 27.742
+site_cfg:
+  events:
+  - 10
+  - 20
+  corridor_width: 2.0
+  legs:
+  - - 10
+    - 18
+    - 0.4
+  - - 18
+    - 35
+    - 0.6
+  corner_leg:
+  - 6
+  - 14
+  p_corner: 0.25
+  dsafe:
+  - 2.0
+  - 15.0
+  v_cap: 2.0
+  p_slow: 0.1
+  v_slow: 0.8
+  sign_text_h:
+  - 0.15
+  - 0.45
+  classes:
+    easy:
+      p: 0.45
+      res: 224
+      n_img: 1
+      n_txt: 32
+      n_act: 8
+    medium:
+      p: 0.4
+      res: 336
+      n_img: 1
+      n_txt: 128
+      n_act: 16
+    hard:
+      p: 0.15
+      res: 448
+      n_img: 1
+      n_txt: 128
+      n_act: 32

@@ -1,5 +1,0 @@
-minimal exit 0
-office exit 0
-warehouse exit 0
-hospital exit 0
-ALLDONE

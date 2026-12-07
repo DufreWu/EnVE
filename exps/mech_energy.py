@@ -1,6 +1,7 @@
 """Joint (v, f_GPU) choice with mechanical power: minimise total energy per metre.
 
-Mechanical power (fit used in utils/robot_env.py):  P_mech(v) = a v^3 + b v + c
+Mechanical power: the DARO motor model (methods/loco.py), P_mech(v) = (a v^3 + b v + c) x DARO's steady-state
+winding thermal factor (coefficients from DARO envs/robot_env.py; illustrative there, not calibrated)
 
 Mode "perD" (default): one VLM query per D metres, D = the recognition / decision distance of the
 safety model. One cycle lasts T = D / v; the VLM answers in L(f) and the board idles at P_idle(f) for
@@ -26,6 +27,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from methods.loco import DaroMotor  # noqa: E402
 from utils.paths import PAPER  # noqa: E402
 from utils.vlm_data import Safety, interp_txt, is_gov, load  # noqa: E402
 
@@ -72,8 +74,11 @@ _s0, _s1, _st = (float(x) for x in a.speeds.split(":"))
 VGRID = np.round(np.arange(_s0, _s1 + 1e-9, _st), 3)
 
 
+MOTOR = DaroMotor(b0=a.c, b1=a.b, b3=a.a)
+
+
 def p_mech(v):
-    return a.a * v ** 3 + a.b * v + a.c
+    return MOTOR.p(v)
 
 
 def j_of_v(r, v):
@@ -101,7 +106,7 @@ m = pd.DataFrame({"f*": [best.loc[i, "gpu"] for *_, i in t.index], "v": [best.lo
                   "near_opt": [",".join(map(str, near[k])) for k in t.index]}, index=t.index)
 
 form = ("[E_req + P_idle (D/v - L)]/D + P_mech(v)/v" if a.mode == "perD" else "[E_req/L + P_mech(v)]/v")
-print(f"J = {form};  P_mech = {a.a} v^3 + {a.b} v + {a.c}")
+print(f"J = {form};  P_mech = ({a.a} v^3 + {a.b} v + {a.c}) x DARO thermal factor")
 print(f"mode {a.mode}, D={a.D} m, n_act={n}, text {a.txt}, CPU {a.cpu} MHz, p{int(100 * S.q)} latency, tol {a.tol:.0%}")
 print("J [J/m] at the best speed for each GPU clock; f*, v [m/s], on_bound = v hits the safety limit v*(f)")
 print(pd.concat([t.round(2), m.round(2)], axis=1).to_string(), "\n")

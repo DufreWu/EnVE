@@ -1,0 +1,446 @@
+{
+ "created": "2026-12-07",
+ "model": "M3 (visibility window + semantic interference) + mission length as known task parameter",
+ "selection": "M3 chosen on warehouse cal->val (Task 4); length term (fitted gamma) chosen on warehouse cal->val length study before any held-out data",
+ "function_form": {
+  "recall": "logit(recall) = b0 + b1*[q=B] + b2*log(ds) + b3*z(log W) + b4*z(E)   (binomial IRLS, weight = number of events in the mission; small ridge 1e-2 on non-intercept terms)",
+  "mission_far": "cloglog(FAR) = a0 + a1*[q=B] + a2*log(ds) + a3*z(log W) + a4*log(E + 0.01) [+ g*log(len/10)]  (binomial IRLS on the empirical per-mission false-alarm frequency over sampling phases, weight 1 per mission row; FAR is modelled directly, no independence / Poisson conversion)",
+  "fa_count": "log E[FA] = log(calls) + c0 + c1*[q=B] + c2*log(ds) + c3*z(log W) + c4*log(E + 0.01)   (Poisson IRLS)",
+  "inputs": "W = mean rendered visibility window (m) of the query's events in the trajectory (oracle: simulator GT); E = fraction of frames in the mission with a same-colour distractor of the query visible (oracle: simulator GT); ds = spatial inference interval (m); len = mission length (m); q = query (A green box, B blue chair); z() = standardisation with the fitting data's mean / sd (stored)",
+  "fit": "separately per VLM x decision rule; recall on full-length warehouse missions; FAR and FA count on warehouse missions of 6 m, 10 m and 20 m (non-overlapping sub-trajectories from s = 0, all phases)"
+ },
+ "qos_primary": {
+  "recall_min": 0.9,
+  "mission_far_max": 0.1
+ },
+ "qos_sensitivity": [
+  [
+   0.9,
+   0.2
+  ],
+  [
+   0.8,
+   0.2
+  ]
+ ],
+ "transfer_criterion": "held-out recall MAE and mission-FAR MAE <= 1.5 x warehouse cal->val MAE of the same spec (same VLM x rule; full-length missions and unified 6 m missions)",
+ "fit_data": "all 18 warehouse layouts (40 trajectories incl. clutter-off controls), cached predictions, 0.1 m grid, all phases",
+ "models": {
+  "qwen3vl4b|R1_any": {
+   "zscore": {
+    "logW": [
+     0.9555348436168457,
+     0.38840251085046834
+    ],
+    "E": [
+     0.4169576059850374,
+     0.43969015215063906
+    ]
+   },
+   "recall": [
+    7.164793177607122,
+    -0.16867046251538123,
+    -4.117393042339278,
+    2.5564987572138156,
+    -0.214553323624995
+   ],
+   "far": [
+    -1.8421090676290892,
+    0.18618241581412748,
+    -0.6249117241042554,
+    -0.6121728321253256,
+    0.8577503475232909,
+    1.076926198346495
+   ],
+   "fa": [
+    -4.070797110477371,
+    0.47852148115616644,
+    1.9217600932625282e-15,
+    -1.045221211278238,
+    1.194049586337184
+   ],
+   "length_mode": "fit",
+   "param_names": {
+    "recall": [
+     "b0",
+     "b1_qB",
+     "b2_logds",
+     "b3_zlogW",
+     "b4_zE"
+    ],
+    "far": [
+     "a0",
+     "a1_qB",
+     "a2_logds",
+     "a3_zlogW",
+     "a4_logE001",
+     "g_loglen10"
+    ],
+    "fa": [
+     "c0",
+     "c1_qB",
+     "c2_logds",
+     "c3_zlogW",
+     "c4_logE001"
+    ]
+   },
+   "n_full_rows": 800,
+   "n_seg_rows": 4800
+  },
+  "qwen3vl4b|R2_consec2": {
+   "zscore": {
+    "logW": [
+     0.9555348436168457,
+     0.38840251085046834
+    ],
+    "E": [
+     0.4169576059850374,
+     0.43969015215063906
+    ]
+   },
+   "recall": [
+    2.9024450017002064,
+    0.3023327164310733,
+    -4.281010149008605,
+    1.9279912047075851,
+    -0.25681043296705575
+   ],
+   "far": [
+    -3.559048697544951,
+    0.3431631099959298,
+    -0.794322296287046,
+    -1.1197491997741273,
+    1.1701120266169311,
+    0.9813531160805917
+   ],
+   "fa": [
+    -5.64477281712402,
+    0.5638938943486601,
+    -0.31401147450352024,
+    -1.677983486777157,
+    2.1375783896605576
+   ],
+   "length_mode": "fit",
+   "param_names": {
+    "recall": [
+     "b0",
+     "b1_qB",
+     "b2_logds",
+     "b3_zlogW",
+     "b4_zE"
+    ],
+    "far": [
+     "a0",
+     "a1_qB",
+     "a2_logds",
+     "a3_zlogW",
+     "a4_logE001",
+     "g_loglen10"
+    ],
+    "fa": [
+     "c0",
+     "c1_qB",
+     "c2_logds",
+     "c3_zlogW",
+     "c4_logE001"
+    ]
+   },
+   "n_full_rows": 800,
+   "n_seg_rows": 4800
+  },
+  "qwen3vl4b|R3_2of3": {
+   "zscore": {
+    "logW": [
+     0.9555348436168457,
+     0.38840251085046834
+    ],
+    "E": [
+     0.4169576059850374,
+     0.43969015215063906
+    ]
+   },
+   "recall": [
+    3.1102673277242325,
+    0.3300754174320387,
+    -2.9989857593251923,
+    1.7703878915459645,
+    -0.16110813271365537
+   ],
+   "far": [
+    -3.4425829431404895,
+    0.3321171593133096,
+    -0.7887469391931755,
+    -1.028273837523034,
+    1.1453809133600479,
+    0.9612723972252554
+   ],
+   "fa": [
+    -5.545561192576844,
+    0.6203106809630695,
+    -0.29488753814883445,
+    -1.6314966507559987,
+    2.099924238833113
+   ],
+   "length_mode": "fit",
+   "param_names": {
+    "recall": [
+     "b0",
+     "b1_qB",
+     "b2_logds",
+     "b3_zlogW",
+     "b4_zE"
+    ],
+    "far": [
+     "a0",
+     "a1_qB",
+     "a2_logds",
+     "a3_zlogW",
+     "a4_logE001",
+     "g_loglen10"
+    ],
+    "fa": [
+     "c0",
+     "c1_qB",
+     "c2_logds",
+     "c3_zlogW",
+     "c4_logE001"
+    ]
+   },
+   "n_full_rows": 800,
+   "n_seg_rows": 4800
+  },
+  "qwen25vl3b|R1_any": {
+   "zscore": {
+    "logW": [
+     0.9555348436168457,
+     0.38840251085046834
+    ],
+    "E": [
+     0.4169576059850374,
+     0.43969015215063906
+    ]
+   },
+   "recall": [
+    3.1724033724444975,
+    -1.6569922226905927,
+    -1.0627636073595754,
+    1.710237762709086,
+    -0.3141796530369015
+   ],
+   "far": [
+    -1.8924666363227933,
+    -0.3083820778777089,
+    -0.6158661722413938,
+    -0.6749657435888012,
+    1.0528434786193823,
+    1.0585927542694304
+   ],
+   "fa": [
+    -4.10242478986619,
+    -0.12156224300770793,
+    3.8583551838712486e-16,
+    -0.9865666462132913,
+    1.3418345095947628
+   ],
+   "length_mode": "fit",
+   "param_names": {
+    "recall": [
+     "b0",
+     "b1_qB",
+     "b2_logds",
+     "b3_zlogW",
+     "b4_zE"
+    ],
+    "far": [
+     "a0",
+     "a1_qB",
+     "a2_logds",
+     "a3_zlogW",
+     "a4_logE001",
+     "g_loglen10"
+    ],
+    "fa": [
+     "c0",
+     "c1_qB",
+     "c2_logds",
+     "c3_zlogW",
+     "c4_logE001"
+    ]
+   },
+   "n_full_rows": 800,
+   "n_seg_rows": 4800
+  },
+  "qwen25vl3b|R2_consec2": {
+   "zscore": {
+    "logW": [
+     0.9555348436168457,
+     0.38840251085046834
+    ],
+    "E": [
+     0.4169576059850374,
+     0.43969015215063906
+    ]
+   },
+   "recall": [
+    1.277869346580794,
+    -1.676993988327238,
+    -1.7888586239703346,
+    1.6248180414264892,
+    -0.4047948470280846
+   ],
+   "far": [
+    -3.6821480910092492,
+    -0.4313595161969086,
+    -0.9401488730980737,
+    -1.1299765339516117,
+    1.2458552811246604,
+    1.0600583574836921
+   ],
+   "fa": [
+    -5.652064477648212,
+    -0.07443925302273727,
+    -0.31552841833549766,
+    -1.495767422214121,
+    2.5397024922989813
+   ],
+   "length_mode": "fit",
+   "param_names": {
+    "recall": [
+     "b0",
+     "b1_qB",
+     "b2_logds",
+     "b3_zlogW",
+     "b4_zE"
+    ],
+    "far": [
+     "a0",
+     "a1_qB",
+     "a2_logds",
+     "a3_zlogW",
+     "a4_logE001",
+     "g_loglen10"
+    ],
+    "fa": [
+     "c0",
+     "c1_qB",
+     "c2_logds",
+     "c3_zlogW",
+     "c4_logE001"
+    ]
+   },
+   "n_full_rows": 800,
+   "n_seg_rows": 4800
+  },
+  "qwen25vl3b|R3_2of3": {
+   "zscore": {
+    "logW": [
+     0.9555348436168457,
+     0.38840251085046834
+    ],
+    "E": [
+     0.4169576059850374,
+     0.43969015215063906
+    ]
+   },
+   "recall": [
+    1.7915290472182501,
+    -1.694965823198929,
+    -1.4214659559559606,
+    1.7209987044439545,
+    -0.3993355541064022
+   ],
+   "far": [
+    -3.619146409287232,
+    -0.3214659917691445,
+    -0.9860527237894053,
+    -1.0806590000910483,
+    1.2448955040931422,
+    1.0315777120874607
+   ],
+   "fa": [
+    -5.489735675576567,
+    -0.04429916879307779,
+    -0.3240185656345425,
+    -1.403006591502321,
+    2.2001822980529346
+   ],
+   "length_mode": "fit",
+   "param_names": {
+    "recall": [
+     "b0",
+     "b1_qB",
+     "b2_logds",
+     "b3_zlogW",
+     "b4_zE"
+    ],
+    "far": [
+     "a0",
+     "a1_qB",
+     "a2_logds",
+     "a3_zlogW",
+     "a4_logE001",
+     "g_loglen10"
+    ],
+    "fa": [
+     "c0",
+     "c1_qB",
+     "c2_logds",
+     "c3_zlogW",
+     "c4_logE001"
+    ]
+   },
+   "n_full_rows": 800,
+   "n_seg_rows": 4800
+  }
+ },
+ "warehouse_reference_cal_to_val": {
+  "qwen3vl4b|R1_any|full": {
+   "recall_mae": 0.011723677687168596,
+   "far_mae": 0.1614301451819974
+  },
+  "qwen3vl4b|R1_any|6m": {
+   "recall_mae": 0.014877438817822096,
+   "far_mae": 0.11209856010524813
+  },
+  "qwen3vl4b|R2_consec2|full": {
+   "recall_mae": 0.059922400385318195,
+   "far_mae": 0.10438777524913247
+  },
+  "qwen3vl4b|R2_consec2|6m": {
+   "recall_mae": 0.07105091974196874,
+   "far_mae": 0.047505494895276425
+  },
+  "qwen3vl4b|R3_2of3|full": {
+   "recall_mae": 0.0698148037459702,
+   "far_mae": 0.11083468616679895
+  },
+  "qwen3vl4b|R3_2of3|6m": {
+   "recall_mae": 0.0778164821737384,
+   "far_mae": 0.04778673598011356
+  },
+  "qwen25vl3b|R1_any|full": {
+   "recall_mae": 0.11109172574972805,
+   "far_mae": 0.13799635883342667
+  },
+  "qwen25vl3b|R1_any|6m": {
+   "recall_mae": 0.1432612538354442,
+   "far_mae": 0.07470463390617622
+  },
+  "qwen25vl3b|R2_consec2|full": {
+   "recall_mae": 0.15087724457436116,
+   "far_mae": 0.07079006861289083
+  },
+  "qwen25vl3b|R2_consec2|6m": {
+   "recall_mae": 0.19400465380926768,
+   "far_mae": 0.022167755537879745
+  },
+  "qwen25vl3b|R3_2of3|full": {
+   "recall_mae": 0.16589293487775264,
+   "far_mae": 0.07620428428587774
+  },
+  "qwen25vl3b|R3_2of3|6m": {
+   "recall_mae": 0.20070071758822605,
+   "far_mae": 0.025546178988447726
+  }
+ }
+}

@@ -1,4 +1,10 @@
-"""VLM-only TTFT / TTA benchmark (Qwen2.5-VL via llama.cpp mtmd), no co-running apps.
+"""VLM-only TTFT / TTA benchmark (llama.cpp mtmd), no co-running apps.
+
+Models (--vlm, all Q4_K_M weights + f16 vision projector in workloads/vlm_models/, see MODELS):
+    qwen25vl3b  Qwen2.5-VL-3B-Instruct   (default; data/vlm_matrix.csv)
+    qwen3vl4b   Qwen3-VL-4B-Instruct     (data/vlm_matrix_qwen3vl4b.csv)
+    smolvlm2    SmolVLM2-2.2B-Instruct   (data/vlm_matrix_smolvlm2.csv)
+    gemma3_4b   Gemma-3-4B-IT            (Observation 1 only; workloads/vlm_models/gemma3/)
 
 Sweeps input (image resolution x number of images x text prompt length) and,
 optionally, a CPU x GPU DVFS grid. Every request is run closed loop (no queueing)
@@ -61,8 +67,21 @@ _lib.mtmd_input_chunk_get_n_pos.restype = llama_cpp.llama_pos
 
 FILLER = ("robot camera obstacle corridor navigate door person chair table left right forward stop "
           "wait detect object floor light path goal safety route sign stairs wall turn slow").split()
-SYSTEM = "<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n"
-TAIL = "<|im_end|>\n<|im_start|>assistant\n"
+# chat templates: (prefix, suffix) around the user turn (media markers + text)
+TEMPLATES = {
+    "chatml": ("<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n",
+               "<|im_end|>\n<|im_start|>assistant\n"),
+    "smolvlm": ("<|im_start|>User:", "<end_of_utterance>\nAssistant:"),
+    "gemma": ("<start_of_turn>user\n", "<end_of_turn>\n<start_of_turn>model\n"),   # BOS added by mtmd
+}
+# name -> (weights, vision projector, template, ViT pixels per visual token side (estimate for --max-vis))
+MODELS = {
+    "qwen25vl3b": ("Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf", "mmproj-Qwen2.5-VL-3B-Instruct-f16.gguf", "chatml", 28),
+    "qwen3vl4b": ("Qwen3VL-4B-Instruct-Q4_K_M.gguf", "mmproj-Qwen3VL-4B-Instruct-F16.gguf", "chatml", 32),
+    "smolvlm2": ("SmolVLM2-2.2B-Instruct-Q4_K_M.gguf", "mmproj-SmolVLM2-2.2B-Instruct-f16.gguf", "smolvlm", 16),
+    # ggml-org/gemma-3-4b-it-GGUF; the projector resizes every image to 896 x 896 (256 visual tokens, fixed)
+    "gemma3_4b": ("gemma3/gemma-3-4b-it-Q4_K_M.gguf", "gemma3/mmproj-model-f16.gguf", "gemma", 56),
+}
 
 
 class FreqSampler:
@@ -103,7 +122,8 @@ def ints(s: str):
 
 class VlmRunner:
     def __init__(self, model: str, mmproj: str, n_ctx: int, n_batch: int, n_threads: int | None,
-                 image_max_tokens: int, flash_attn: bool, verbose: bool):
+                 image_max_tokens: int, flash_attn: bool, verbose: bool, template: str = "chatml"):
+        self.pre, self.post = TEMPLATES[template]
         kw = dict(model_path=model, n_gpu_layers=-1, n_ctx=n_ctx, n_batch=n_batch, n_ubatch=n_batch,
                   seed=0, verbose=verbose, flash_attn=flash_attn)
         if n_threads:
@@ -138,8 +158,12 @@ class VlmRunner:
                 if len(self.llm.tokenize(body.encode(), add_bos=False)) >= n_txt:
                     break
                 words.append(str(rng.choice(FILLER)))
-            self._prompt_cache[key] = SYSTEM + self.marker * n_img + body + TAIL
+            self._prompt_cache[key] = self.chat(body, n_img)
         return self._prompt_cache[key]
+
+    def chat(self, text: str, n_img: int) -> str:
+        """Full prompt for one user turn: n_img media markers, then text."""
+        return self.pre + self.marker * n_img + text + self.post
 
     @staticmethod
     def image(base: np.ndarray, w: int, h: int) -> np.ndarray:
@@ -221,8 +245,9 @@ class VlmRunner:
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     md = ROOT / "workloads/vlm_models"
-    ap.add_argument("--model", default=str(md / "Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf"))
-    ap.add_argument("--mmproj", default=str(md / "mmproj-Qwen2.5-VL-3B-Instruct-f16.gguf"))
+    ap.add_argument("--vlm", choices=list(MODELS), default="qwen25vl3b", help="sets --model/--mmproj/template")
+    ap.add_argument("--model", help="weights GGUF (default: from --vlm)")
+    ap.add_argument("--mmproj", help="vision projector GGUF (default: from --vlm)")
     ap.add_argument("--image", help="base image (default: synthetic); resized to every resolution")
     ap.add_argument("--res", default="224x224,336x336,448x448,672x376,896x504,1344x752")
     ap.add_argument("--n-img", default="1,2,4")
@@ -247,10 +272,13 @@ def main():
     ap.add_argument("--idle-only", action="store_true", help="only measure idle power, no inference")
     ap.add_argument("--idle-out", help="idle CSV (default: <out>_idle.csv)")
     ap.add_argument("--power-interval", type=float, default=0.02)
-    ap.add_argument("--out", default=str(DATA / "vlm_measured.csv"))
+    ap.add_argument("--out", help="default: data/vlm_measured.csv (qwen25vl3b), data/vlm_measured_<vlm>.csv")
     ap.add_argument("--resume", action="store_true", help="skip configs that already have --reps rows in --out")
     ap.add_argument("--verbose", action="store_true")
     a = ap.parse_args()
+    wf, pf, template, patch = MODELS[a.vlm]
+    a.model, a.mmproj = a.model or str(md / wf), a.mmproj or str(md / pf)
+    a.out = a.out or str(DATA / ("vlm_measured.csv" if a.vlm == "qwen25vl3b" else f"vlm_measured_{a.vlm}.csv"))
 
     from power_monitor.controllers.dvfs_controller import DvfsController
     from power_monitor.monitors.power_monitor import JetsonPowerMonitor
@@ -273,7 +301,7 @@ def main():
 
     res_list = [parse_res(r) for r in a.res.split(",")]
     inputs = [(r, k, t) for r, k, t in itertools.product(res_list, ints(a.n_img), ints(a.n_txt))
-              if k * (r[0] // 28) * (r[1] // 28) <= a.max_vis]
+              if k * (r[0] // patch) * (r[1] // patch) <= a.max_vis]
     n_list = [n for n in ints(a.n_list) if n <= a.n_decode]
 
     dvfs = DvfsController()
@@ -288,7 +316,7 @@ def main():
         dvfs.save_original_state()
 
     runner = VlmRunner(a.model, a.mmproj, a.n_ctx, a.n_batch, a.n_threads, a.image_max_tokens,
-                       a.flash_attn, a.verbose)
+                       a.flash_attn, a.verbose, template)
     pm = JetsonPowerMonitor()
     pm.start(a.power_interval)
     fs = FreqSampler(dvfs)

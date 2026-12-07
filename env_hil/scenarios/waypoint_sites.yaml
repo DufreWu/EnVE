@@ -1,0 +1,61 @@
+# Waypoint routes for the joint GPU-clock / speed problem (env_hil/waypoints.py -> exps/eval_waypoints.py).
+# Site values follow the earlier Isaac Sim profiles (git HEAD: env_hil/profiles/{office,warehouse,hospital}.yaml):
+# leg lengths, D_safe range, speed limits, slow zones, event classes. They are design assumptions, not measured
+# sites. sign_text_h [lo, hi] (cap height of the junction-sign text, drawn uniformly per junction: small plates to
+# large hanging signs) is new here, an assumption: at 448 px a 10-px-high text is readable up to 22.4 h metres
+# (office 3.4-10 m, warehouse 5.6-13 m, hospital 2.2-6.7 m).
+#
+# legs: [[lo, hi, weight], ...] length of a leg that ends in a decision junction [m] (uniform in [lo, hi])
+# corner_leg / p_corner: a leg that ends in a plain corner (no VLM query)
+# classes: event classes (measured inputs: res 224/336/448/672, n_img 1/2/4, n_txt 32/128/512); n_act = output
+#   tokens until the answer's action (direct answer 8, short reason 16, rules / clutter 32)
+
+camera: {fov_deg: 90, legibility_px: 10}
+boundary_offset: 0.5          # the decision boundary is this far before the junction centre line + w / 2
+
+sites:
+  office:
+    events: [10, 20]
+    corridor_width: 2.0
+    legs: [[10, 18, 0.4], [18, 35, 0.6]]
+    corner_leg: [6, 14]
+    p_corner: 0.25
+    dsafe: [2.0, 15.0]
+    v_cap: 2.0
+    p_slow: 0.10
+    v_slow: 0.8
+    sign_text_h: [0.15, 0.45]
+    classes:
+      easy:   {p: 0.45, res: 224, n_img: 1, n_txt: 32,  n_act: 8}
+      medium: {p: 0.40, res: 336, n_img: 1, n_txt: 128, n_act: 16}
+      hard:   {p: 0.15, res: 448, n_img: 1, n_txt: 128, n_act: 32}
+  warehouse:
+    events: [10, 20]
+    corridor_width: 3.5
+    legs: [[8, 16, 0.3], [16, 40, 0.7]]
+    corner_leg: [6, 16]
+    p_corner: 0.25
+    dsafe: [2.0, 15.0]
+    v_cap: 3.0
+    p_slow: 0.15
+    v_slow: 1.2
+    sign_text_h: [0.25, 0.60]
+    classes:
+      views2: {p: 0.40, res: 448, n_img: 2, n_txt: 128, n_act: 16}
+      views4: {p: 0.35, res: 448, n_img: 4, n_txt: 128, n_act: 16}
+      detail: {p: 0.25, res: 672, n_img: 2, n_txt: 512, n_act: 32}
+  hospital:
+    events: [10, 20]
+    corridor_width: 2.4
+    legs: [[5, 9, 0.5], [9, 14, 0.5]]
+    corner_leg: [4, 10]
+    p_corner: 0.25
+    dsafe: [1.5, 10.0]
+    v_cap: 1.2
+    p_slow: 0.35
+    v_slow: 0.6
+    sign_text_h: [0.10, 0.30]
+    classes:
+      easy:  {p: 0.20, res: 224, n_img: 1, n_txt: 128, n_act: 8}
+      rules: {p: 0.50, res: 448, n_img: 1, n_txt: 512, n_act: 32}
+      busy:  {p: 0.30, res: 336, n_img: 2, n_txt: 512, n_act: 32}

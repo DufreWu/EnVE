@@ -3,7 +3,9 @@
 Events: every measured workload w = (N_vis, N_txt) x n_act x D_safe x segment length D. Each policy picks
 (GPU clock, speed) per event (CPU clock fixed, --cpu); the choice is replayed on every measured request of
 that (clock, workload) (data/vlm_matrix.csv, 5 repetitions): latency TTA(n_act), request energy, idle
-power, with the segment model of methods/problem.py (late answer -> stop and wait at the boundary).
+power, with the segment model of methods/problem.py (late answer or request longer than the segment -> stop and
+wait at the boundary; EnVE / Oracle idle at the lowest-power clock between requests, the baselines at their
+request clock).
 
 Metrics per policy: energy per metre J [J/m] (= J_comp + J_mech), saving vs Gov-Fixed / Max-Fixed [%],
 gap to Oracle [%], stop rate (requests whose answer came late) [%], mean wait [s], chosen speed / clock.
@@ -78,11 +80,12 @@ for k, r in prof.inputs.iterrows():
                 for pol in policies:
                     (c, g), v = pol.decide(ev)
                     s = SAMPLES[(c, g, k)]
-                    segs = [robot.segment(L / 1000, E, prof.p_idle[g], v, ev)
+                    gi = pol.idle_gpu if pol.idle_gpu is not None else g     # idle clock (EnVE / Oracle)
+                    segs = [robot.segment(L / 1000, E, prof.p_idle[gi], v, ev)
                             for L, E in zip(s[f"tta_{n}"], s[f"energy_{n}"])]
                     m = pd.DataFrame(segs).mean()
                     rows.append(dict(policy=pol.name, inp=k, n_vis=ev.n_vis, n_txt=ev.n_txt, n_act=n, D_safe=Ds,
-                                     D=ev.D, cpu=c, gpu=g, v=v, J=m.J, J_comp=m.J_comp, J_mech=m.J_mech,
+                                     D=ev.D, cpu=c, gpu=g, idle_gpu=gi, v=v, J=m.J, J_comp=m.J_comp, J_mech=m.J_mech,
                                      stop=m.stop, wait=m.wait, T=m["T"]))
 R = pd.DataFrame(rows)
 EVK = ["inp", "n_act", "D_safe", "D"]

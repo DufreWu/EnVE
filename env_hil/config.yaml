@@ -1,18 +1,5 @@
-# Environment parameters (section 2.3). Initial suggestions, NOT validated experiment settings:
-# in particular 3 m/s is fast for most indoor robots; set the speed range and robot limits from the
-# real platform's dynamics. Override any key on the command line: --set robot.v_wheel_max=1.5
-# and sweep any list: --sweep D_safe=4,6,8,10,15 speed=0.5:3:0.5
-
-corridor_width: 2.0           # [m] 2-4; scenario geometry scales with it (`w` in the scenario YAMLs)
-D_safe: 5.0                   # [m] safe decision distance: VLM trigger -> decision boundary (`D`)
-speed: 1.0                    # [m/s] cruise speed
-sweep_defaults:               # the suggested grid, for reference / --sweep KEY (no values)
-  corridor_width: [2, 3, 4]
-  D_safe: [4, 6, 8, 10, 15]
-  speed: [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
-  camera.n_img: [1, 2, 4]
-  camera.res: [224, 336, 448, 672]
-  policy.name: [Gov-Fixed, Max-Fixed, Max-Adaptive, DVFS-Fixed, Decoupled, EnVE, Oracle]
+# Robot / runtime parameters for the waypoint-navigation loop (to be extended in phase 1-2). Initial
+# suggestions, NOT validated settings: take the speed range and robot limits from the real platform.
 
 camera:                       # front RGB camera
   res: 448                    # image width [px]; height = 3/4 width (224x168 ... 672x504, as measured)
@@ -21,74 +8,29 @@ camera:                       # front RGB camera
   height: 1.0                 # [m]
   hz: 10
 
-lidar:                        # 2-D LiDAR (clearance log, collision guard)
-  beams: 360
-  range: 12.0                 # [m]
-  height: 0.3                 # [m] scan plane: hanging signs are not seen
-  hz: 10
-
 robot:                        # differential drive
   model: diff_drive
   track: 0.4                  # wheel separation [m]
   v_wheel_max: 3.0            # [m/s] per wheel: v + |w| track/2 <= v_wheel_max
   a_max: 2.0                  # [m/s^2] acceleration / braking
   a_lat_max: 1.5              # [m/s^2] lateral acceleration in turns
-  v_turn: 0.8                 # [m/s] speed at a 90-degree corner of the route
+  v_turn: 0.8                 # [m/s] speed at a 90-degree corner of the path
   t_act: 0.05                 # [s] actuation delay (commands apply t_act later)
-  margin: 0.5                 # [m] stop this far before a decision boundary
+  margin: 0.5                 # [m] safety margin kept to the end of the current plan
   radius: 0.25                # [m] footprint for collision checks
-  mech: [0.10893, 1.14005, 1.1625]   # P_mech(v) = c3 v^3 + c1 v + c0 [W] (exps/mech_energy.py)
+  mech: [0.10893, 1.14005, 1.1625]   # c3, c1, c0 of the DARO motor model (methods/loco.py) [W]
 
 rates:
   physics_hz: 60
   control_hz: 20
-rtf: 1.0                      # real-time factor, --realtime only (VLM runs in parallel, wall-clock paced)
+rtf: 1.0                      # real-time factor of wall-clock paced runs
 
-validate:                     # env_hil/validate.py
-  legibility_px: 10           # warn below this sign text height [px] in a query's oldest frame (VLMs misread
-                              # smaller text; errors only with a profile legibility_px / --legibility)
-
-actions: [LEFT, RIGHT, STRAIGHT, STOP]   # navigation actions; STOP is allowed at every decision
-vlm:
-  backend: trace              # trace (replay data/; answers = ground truth, for energy statistics only) |
-                              # local (local VLM reads the frames, trace timing) | jetson (all on the board) |
-                              # remote (VLM on the board via env_hil/vlm_server.py, simulator on this PC)
-  url: http://192.168.55.1:8765   # remote: VLM server on the Jetson (USB device mode address by default)
-  timeout: 60                 # remote: seconds per request
-  follow: vlm                 # vlm: the robot acts on the VLM's answer | truth: on the correct action (the
-                              # request still runs and is scored; same path for every policy)
-  local_model: Qwen/Qwen2.5-VL-3B-Instruct   # local backend: HF id or path
-  local_device: auto          # auto (GPU if torch supports it, else CPU) | cuda | cpu
-  cpu: 1984                   # [MHz]; cpu = gpu = 0 -> stock governors
-  gpu: 918
-  protocol: direct            # answer protocol (env_hil/scenario.py PROTOCOLS): direct (one word) | reason (sign
-                              # row, then "Action: X") | cot (1-2 sentences, then "Action: X") | json (structured
-                              # {"row", "arrow", "action"}); generation stops at the final action
-  max_new: auto               # output budget [tokens] of a real VLM (no final action by then = no answer);
-                              # auto: direct 8, reason 48, json 64, cot 96
-  n_act: 8                    # output tokens until the final action, as planned by the policies and replayed by
-                              # the trace backend (any count: interpolated / extrapolated from 1/8/16/32);
-                              # auto: protocol default (direct 2, reason 24, json 32, cot 64)
-  retries: 1                  # re-queries of a decision whose answer has no valid action (then: no_decision)
-  recovery: true              # wrong branch: at its dead end the robot turns back to the junction and asks
-                              # again with the tried branch excluded (frames of the first query); false: the
-                              # episode ends there (wrong_goal)
-  n_txt: 32                   # trace: prompt length of the measured request
-  p_wrong: 0.0                # trace: probability of a wrong action
-  seed: 0
-  question: "{instruction} {hint} Choose the next navigation action: {actions}. Answer with one word."
-
-policy:                       # joint GPU-clock / speed policy per decision (methods/, env_hil/policy.py)
-  name: none                  # none (config speed + vlm.cpu/gpu) | Gov-Fixed | Max-Fixed | Max-Adaptive |
-                              # DVFS-Fixed | Decoupled | EnVE | Oracle; fixed-speed ones use `speed`
+policy:                       # joint GPU-clock / speed policy per planning event (methods/)
+  name: none                  # Gov-Fixed | Max-Fixed | Max-Adaptive | DVFS-Fixed | Decoupled | EnVE | Oracle
   cpu: 576                    # [MHz] fixed CPU clock of the policies
   v_min: 0.5                  # [m/s] policy speed range
   v_max: 3.0
-  D_seg: 0                    # [m] segment length planned for; <= 0: route length to the next decision
   constraint: braking         # braking (the robot's stop rule) | paper (v L <= D_safe)
   q: 1.0                      # latency quantile planned with (1 = slowest measured repetition)
-  n_out: config               # output length planned with: config (vlm.n_act) | online (q_out-quantile of the
-                              # lengths generated so far in the run, vlm.n_act until 3 are seen)
-  q_out: 0.9
-  l_net: 0.0                  # [s] network round trip on top of the profiled board latency (remote VLM);
-                              # measured L_net in run_case output (Wi-Fi to the Orin NX: ~0.25-0.35 s)
+  l_net: 0.0                  # [s] network round trip on top of the board latency (remote VLM; Wi-Fi to the
+                              # Orin NX measured ~0.25-0.35 s)

@@ -1,0 +1,43 @@
+# Scenario generators of the three tasks (env_hil/task_sim.py). Zones are drawn with the given weights and
+# lengths along a route (T1 / T2, metres) or over time (T3, seconds). Initial settings, not validated against
+# a real site: change them here, not in the code.
+
+vln:                          # T1 Vision-Language Navigation
+  route_m: 150
+  zone_len: [8, 30]           # [m] uniform
+  # D_traj: how far a predicted plan stays valid [m]; n_img: frames per query (used without an accuracy model).
+  # With an accuracy model (methods/accuracy.py) the input is a decision; it must find the landmark of the
+  # instruction: obj_px = its size [px at the probes' 1344 px base width], k similar landmarks, hist = the
+  # decision needs motion history (accuracy of the approach probe for the number of frames)
+  zones:
+    corridor: {weight: 0.35, D_traj: 8.0, n_img: 1, obj_px: 60, k: 1, hist: false}
+    room:     {weight: 0.25, D_traj: 5.0, n_img: 2, obj_px: 120, k: 2, hist: true}
+    junction: {weight: 0.20, D_traj: 4.0, n_img: 2, obj_px: 80, k: 2, hist: true}
+    clutter:  {weight: 0.20, D_traj: 2.5, n_img: 2, obj_px: 160, k: 2, hist: false}
+  worst: {D_traj: 2.5, n_img: 2, obj_px: 60, k: 2, hist: true}
+
+inspection:                   # T2 Semantic Inspection
+  route_m: 150
+  zone_len: [10, 30]
+  hazard_every_m: 40          # unknown floor hazards (spills, debris): one per this many metres on average
+  # k: items in view; R_vis: judging range [m] (line of sight with an accuracy model); res: image needed
+  # (without an accuracy model); p_anom: per item; r1: gauge / hazard size at 1 m [px at 1344 px base width]
+  # (gauge probe; dim light counts as smaller). With an accuracy model the judging range follows from the
+  # resolution: r1 W / 1344 / R >= pixels needed for the required accuracy.
+  zones:
+    empty: {weight: 0.35, k: 0, R_vis: 4.0, res: [336, 252], p_anom: 0.0, r1: 150}
+    bay:   {weight: 0.30, k: 2, R_vis: 7.0, res: [672, 504], p_anom: 0.05, r1: 120}
+    dense: {weight: 0.20, k: 4, R_vis: 7.0, res: [672, 504], p_anom: 0.05, r1: 80}
+    dim:   {weight: 0.15, k: 2, R_vis: 4.5, res: [672, 504], p_anom: 0.05, r1: 60}
+  worst: {k: 4, R_vis: 4.5, res: [672, 504], r1: 60}
+
+following:                    # T3 Dynamic Object Following
+  duration_s: 300
+  zone_len: [20, 60]          # [s]
+  distractors: [0, 0, 1, 2, 3]  # k drawn uniformly from this list per zone
+  targets:                    # u: speed [m/s]; sigma_a: acceleration std [m/s^2]; T_corr [s]; h_t: height [m]
+    person: {u: 1.2, sigma_a: 0.30, T_corr: 2.0, h_t: 1.7}
+    cart:   {u: 1.8, sigma_a: 0.30, T_corr: 3.0, h_t: 1.2}
+    robot:  {u: 1.0, sigma_a: 0.15, T_corr: 2.0, h_t: 0.6}
+  tau_0: 12.0                 # tracker identity holding time without distractors [s]
+  worst: {u: 1.8, sigma_a: 0.30, T_corr: 2.0, h_t: 0.6, k: 3}

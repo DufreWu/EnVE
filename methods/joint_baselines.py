@@ -1,21 +1,25 @@
 """Baselines for the joint GPU-frequency / speed problem (methods.problem). Each decides (cpu, gpu), v
-for one navigation event from the measured profile (methods.enve.Profile), CPU clock fixed.
+for one navigation event from the measured profile (methods.enve.Profile), CPU clock fixed. Single-clock
+policies: the board idles at the request clock (idle_gpu = None).
 
     (every speed also respects the event's local limit ev.v_max)
     Gov-Fixed       stock governors (schedutil / nvhost_podgov), fixed cruise speed v_nom
     Max-Fixed       highest GPU clock, v_nom
-    Max-Adaptive    highest GPU clock, speed optimised for it (motion-aware, no DVFS)
+    Max-Adaptive    highest GPU clock, speed optimised for it with EnVE's solver (motion-aware, no DVFS: a planned
+                    stop at the boundary is chosen when it is cheaper than crawling; single clock)
     DVFS-Fixed      v_nom, latency-aware DVFS: lowest-J GPU clock that meets v_nom L <= D_safe
                     (computation-only DVFS; highest clock if none does)
-    Decoupled       speed first, clock second: v = argmin E_mech / D = (c0 / 2 c3)^(1/3) (clipped), then
+    Decoupled       speed first, clock second: v = argmin E_mech / D = argmin P_mech(v) / v (DARO model, numeric; clipped), then
                     DVFS-Fixed at that speed; if no clock meets it, the fastest clock and v lowered to
                     its cap
 """
-from methods.enve import Profile  # noqa: F401
+from methods.enve import Profile, solve  # noqa: F401
 from methods.problem import Robot  # noqa: F401
 
 
 class _Base:
+    idle_gpu = None
+
     def __init__(self, prof, robot):
         self.prof, self.robot = prof, robot
 
@@ -28,7 +32,7 @@ class _Base:
     def dvfs_at(self, ev, v):
         """Lowest-J clock meeting the deadline at speed v; None if none does."""
         p, rb = self.prof, self.robot
-        ok = [f for f in p.gpus if v <= rb.v_cap(self.L(f, ev), ev.D_safe)]
+        ok = [f for f in p.gpus if v <= rb.v_cap(self.L(f, ev), ev.D_safe, ev.D)]
         if not ok:
             return None
         return min(ok, key=lambda f: rb.J(self.L(f, ev), self.E(f, ev), p.p_idle[f], v, ev))
@@ -53,7 +57,7 @@ class MaxAdaptive(_Base):
 
     def decide(self, ev):
         f = max(self.prof.gpus)
-        v, _ = self.robot.best_v(self.L(f, ev), self.prof.p_idle[f], ev.D_safe, ev.v_max)
+        _, v, _, _ = solve(ev, [f], lambda g: (self.L(g, ev), self.E(g, ev)), self.prof.p_idle, self.robot)
         return self.prof.point(f), v
 
 
@@ -71,12 +75,11 @@ class Decoupled(_Base):
 
     def decide(self, ev):
         rb = self.robot
-        c3, _, c0 = rb.mech
-        v = min(max((c0 / (2 * c3)) ** (1 / 3), rb.v_min), rb.v_max, ev.v_max)
+        v = min(max(rb.motor.best_speed(0.0), rb.v_min), rb.v_max, ev.v_max)
         f = self.dvfs_at(ev, v)
         if f is None:
             f = min(self.prof.gpus, key=lambda g: self.L(g, ev))
-            v = max(min(rb.v_min, ev.v_max), min(v, rb.v_cap(self.L(f, ev), ev.D_safe)))
+            v = max(min(rb.v_min, ev.v_max), min(v, rb.v_cap(self.L(f, ev), ev.D_safe, ev.D)))
         return self.prof.point(f), v
 
 

@@ -1,0 +1,521 @@
+name: warehouse_001
+site: warehouse
+seed: 1
+rng_seed: 1001
+corridor_width: 3.5
+length: 450.928
+n_events: 19
+waypoints:
+- - 0.0
+  - 0.0
+- - 9.502
+  - 0.0
+- - 9.502
+  - 9.609
+- - 18.719
+  - 9.609
+- - 18.719
+  - 16.928
+- - 40.802
+  - 16.928
+- - 40.802
+  - 27.812
+- - 31.193
+  - 27.812
+- - 31.193
+  - 62.626
+- - 16.3
+  - 62.626
+- - 16.3
+  - 80.329
+- - 41.65
+  - 80.329
+- - 41.65
+  - 97.417
+- - 32.954
+  - 97.417
+- - 32.954
+  - 130.65
+- - 18.686
+  - 130.65
+- - 18.686
+  - 141.005
+- - 44.132
+  - 141.005
+- - 44.132
+  - 115.3
+- - 55.607
+  - 115.3
+- - 55.607
+  - 122.874
+- - 81.24
+  - 122.874
+- - 81.24
+  - 106.289
+- - 89.811
+  - 106.289
+- - 89.811
+  - 135.593
+- - 57.993
+  - 135.593
+- - 57.993
+  - 149.788
+legs:
+- length: 9.502
+  kind: decision
+- length: 9.609
+  kind: decision
+- length: 9.218
+  kind: decision
+- length: 7.319
+  kind: corner
+- length: 22.083
+  kind: decision
+- length: 10.884
+  kind: decision
+- length: 9.609
+  kind: decision
+- length: 34.814
+  kind: decision
+- length: 14.892
+  kind: corner
+- length: 17.703
+  kind: decision
+- length: 25.349
+  kind: decision
+- length: 17.088
+  kind: decision
+- length: 8.696
+  kind: decision
+- length: 33.234
+  kind: decision
+- length: 14.268
+  kind: corner
+- length: 10.355
+  kind: corner
+- length: 25.446
+  kind: decision
+- length: 25.705
+  kind: decision
+- length: 11.475
+  kind: decision
+- length: 7.573
+  kind: corner
+- length: 25.632
+  kind: decision
+- length: 16.585
+  kind: decision
+- length: 8.572
+  kind: corner
+- length: 29.304
+  kind: decision
+- length: 31.818
+  kind: decision
+- length: 14.194
+  kind: goal
+events:
+- leg: 0
+  junction_xy:
+  - 9.502
+  - 0.0
+  s_boundary: 7.252
+  D_safe: 7.252
+  approach: 7.252
+  sign_text_h: 0.416
+  cls: views4
+  res: 448
+  res_class: 448
+  n_img: 4
+  n_txt: 128
+  n_act: 16
+  inp: 448x336 x4 t128
+  v_max: 3.0
+  slow: false
+  trigger_s: 0.0
+  D: 7.252
+- leg: 1
+  junction_xy:
+  - 9.502
+  - 9.609
+  s_boundary: 16.86
+  D_safe: 7.359
+  approach: 7.359
+  sign_text_h: 0.522
+  cls: detail
+  res: 672
+  res_class: 672
+  n_img: 2
+  n_txt: 512
+  n_act: 32
+  inp: 672x504 x2 t512
+  v_max: 3.0
+  slow: false
+  trigger_s: 9.501
+  D: 9.608
+- leg: 2
+  junction_xy:
+  - 18.719
+  - 9.609
+  s_boundary: 26.078
+  D_safe: 6.968
+  approach: 6.968
+  sign_text_h: 0.538
+  cls: views4
+  res: 448
+  res_class: 448
+  n_img: 4
+  n_txt: 128
+  n_act: 16
+  inp: 448x336 x4 t128
+  v_max: 1.2
+  slow: true
+  trigger_s: 19.11
+  D: 9.218
+- leg: 4
+  junction_xy:
+  - 40.802
+  - 16.928
+  s_boundary: 55.48
+  D_safe: 10.996
+  approach: 19.833
+  sign_text_h: 0.491
+  cls: views4
+  res: 448
+  res_class: 448
+  n_img: 4
+  n_txt: 128
+  n_act: 16
+  inp: 448x336 x4 t128
+  v_max: 3.0
+  slow: false
+  trigger_s: 44.484
+  D: 29.402
+- leg: 5
+  junction_xy:
+  - 40.802
+  - 27.812
+  s_boundary: 66.364
+  D_safe: 7.682
+  approach: 8.634
+  sign_text_h: 0.343
+  cls: views2
+  res: 448
+  res_class: 448
+  n_img: 2
+  n_txt: 128
+  n_act: 16
+  inp: 448x336 x2 t128
+  v_max: 3.0
+  slow: false
+  trigger_s: 58.682
+  D: 10.884
+- leg: 6
+  junction_xy:
+  - 31.193
+  - 27.812
+  s_boundary: 75.974
+  D_safe: 7.359
+  approach: 7.359
+  sign_text_h: 0.368
+  cls: views2
+  res: 448
+  res_class: 448
+  n_img: 2
+  n_txt: 128
+  n_act: 16
+  inp: 448x336 x2 t128
+  v_max: 3.0
+  slow: false
+  trigger_s: 68.615
+  D: 9.61
+- leg: 7
+  junction_xy:
+  - 31.193
+  - 62.626
+  s_boundary: 110.788
+  D_safe: 6.094
+  approach: 32.564
+  sign_text_h: 0.272
+  cls: views2
+  res: 448
+  res_class: 448
+  n_img: 2
+  n_txt: 128
+  n_act: 16
+  inp: 448x336 x2 t128
+  v_max: 3.0
+  slow: false
+  trigger_s: 104.694
+  D: 34.814
+- leg: 9
+  junction_xy:
+  - 16.3
+  - 80.329
+  s_boundary: 143.383
+  D_safe: 8.028
+  approach: 15.453
+  sign_text_h: 0.358
+  cls: views4
+  res: 448
+  res_class: 448
+  n_img: 4
+  n_txt: 128
+  n_act: 16
+  inp: 448x336 x4 t128
+  v_max: 3.0
+  slow: false
+  trigger_s: 135.355
+  D: 32.595
+- leg: 10
+  junction_xy:
+  - 41.65
+  - 80.329
+  s_boundary: 168.732
+  D_safe: 6.87
+  approach: 23.099
+  sign_text_h: 0.307
+  cls: views2
+  res: 448
+  res_class: 448
+  n_img: 2
+  n_txt: 128
+  n_act: 16
+  inp: 448x336 x2 t128
+  v_max: 1.2
+  slow: true
+  trigger_s: 161.862
+  D: 25.349
+- leg: 11
+  junction_xy:
+  - 41.65
+  - 97.417
+  s_boundary: 185.82
+  D_safe: 7.886
+  approach: 14.838
+  sign_text_h: 0.352
+  cls: views4
+  res: 448
+  res_class: 448
+  n_img: 4
+  n_txt: 128
+  n_act: 16
+  inp: 448x336 x4 t128
+  v_max: 3.0
+  slow: false
+  trigger_s: 177.934
+  D: 17.088
+- leg: 12
+  junction_xy:
+  - 32.954
+  - 97.417
+  s_boundary: 194.516
+  D_safe: 6.296
+  approach: 6.446
+  sign_text_h: 0.281
+  cls: views2
+  res: 448
+  res_class: 448
+  n_img: 2
+  n_txt: 128
+  n_act: 16
+  inp: 448x336 x2 t128
+  v_max: 1.2
+  slow: true
+  trigger_s: 188.22
+  D: 8.696
+- leg: 13
+  junction_xy:
+  - 32.954
+  - 130.65
+  s_boundary: 227.749
+  D_safe: 9.318
+  approach: 30.984
+  sign_text_h: 0.416
+  cls: views2
+  res: 448
+  res_class: 448
+  n_img: 2
+  n_txt: 128
+  n_act: 16
+  inp: 448x336 x2 t128
+  v_max: 3.0
+  slow: false
+  trigger_s: 218.431
+  D: 33.233
+- leg: 16
+  junction_xy:
+  - 44.132
+  - 141.005
+  s_boundary: 277.819
+  D_safe: 10.789
+  approach: 23.196
+  sign_text_h: 0.482
+  cls: views2
+  res: 448
+  res_class: 448
+  n_img: 2
+  n_txt: 128
+  n_act: 16
+  inp: 448x336 x2 t128
+  v_max: 3.0
+  slow: false
+  trigger_s: 267.03
+  D: 50.07
+- leg: 17
+  junction_xy:
+  - 44.132
+  - 115.3
+  s_boundary: 303.524
+  D_safe: 15.0
+  approach: 23.455
+  sign_text_h: 0.505
+  cls: detail
+  res: 672
+  res_class: 672
+  n_img: 2
+  n_txt: 512
+  n_act: 32
+  inp: 672x504 x2 t512
+  v_max: 3.0
+  slow: false
+  trigger_s: 288.524
+  D: 25.705
+- leg: 18
+  junction_xy:
+  - 55.607
+  - 115.3
+  s_boundary: 314.999
+  D_safe: 9.113
+  approach: 9.225
+  sign_text_h: 0.407
+  cls: views2
+  res: 448
+  res_class: 448
+  n_img: 2
+  n_txt: 128
+  n_act: 16
+  inp: 448x336 x2 t128
+  v_max: 3.0
+  slow: false
+  trigger_s: 305.886
+  D: 11.475
+- leg: 20
+  junction_xy:
+  - 81.24
+  - 122.874
+  s_boundary: 348.205
+  D_safe: 13.207
+  approach: 23.382
+  sign_text_h: 0.393
+  cls: detail
+  res: 672
+  res_class: 672
+  n_img: 2
+  n_txt: 512
+  n_act: 32
+  inp: 672x504 x2 t512
+  v_max: 3.0
+  slow: false
+  trigger_s: 334.998
+  D: 33.206
+- leg: 21
+  junction_xy:
+  - 81.24
+  - 106.289
+  s_boundary: 364.79
+  D_safe: 11.386
+  approach: 14.335
+  sign_text_h: 0.508
+  cls: views4
+  res: 448
+  res_class: 448
+  n_img: 4
+  n_txt: 128
+  n_act: 16
+  inp: 448x336 x4 t128
+  v_max: 3.0
+  slow: false
+  trigger_s: 353.404
+  D: 16.585
+- leg: 23
+  junction_xy:
+  - 89.811
+  - 135.593
+  s_boundary: 402.665
+  D_safe: 14.823
+  approach: 27.054
+  sign_text_h: 0.441
+  cls: detail
+  res: 672
+  res_class: 672
+  n_img: 2
+  n_txt: 512
+  n_act: 32
+  inp: 672x504 x2 t512
+  v_max: 3.0
+  slow: false
+  trigger_s: 387.842
+  D: 37.875
+- leg: 24
+  junction_xy:
+  - 57.993
+  - 135.593
+  s_boundary: 434.484
+  D_safe: 13.267
+  approach: 29.568
+  sign_text_h: 0.592
+  cls: views2
+  res: 448
+  res_class: 448
+  n_img: 2
+  n_txt: 128
+  n_act: 16
+  inp: 448x336 x2 t128
+  v_max: 3.0
+  slow: false
+  trigger_s: 421.217
+  D: 31.819
+site_cfg:
+  events:
+  - 10
+  - 20
+  corridor_width: 3.5
+  legs:
+  - - 8
+    - 16
+    - 0.3
+  - - 16
+    - 40
+    - 0.7
+  corner_leg:
+  - 6
+  - 16
+  p_corner: 0.25
+  dsafe:
+  - 2.0
+  - 15.0
+  v_cap: 3.0
+  p_slow: 0.15
+  v_slow: 1.2
+  sign_text_h:
+  - 0.25
+  - 0.6
+  classes:
+    views2:
+      p: 0.4
+      res: 448
+      n_img: 2
+      n_txt: 128
+      n_act: 16
+    views4:
+      p: 0.35
+      res: 448
+      n_img: 4
+      n_txt: 128
+      n_act: 16
+    detail:
+      p: 0.25
+      res: 672
+      n_img: 2
+      n_txt: 512
+      n_act: 32

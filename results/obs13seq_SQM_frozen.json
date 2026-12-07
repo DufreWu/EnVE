@@ -1,0 +1,424 @@
+{
+ "created": "2026-12-07",
+ "status": "frozen candidate Semantic QoS Model (before any new-layout VLM result)",
+ "m3": {
+  "file": "results/obs13seq_M3_frozen.json",
+  "md5": "48c082f0fb43e14ef8d8907120783fb5",
+  "note": "structure and warehouse coefficients unchanged; see its function_form"
+ },
+ "perception_definitions": {
+  "r": "per-frame YES rate on eligible target frames of events detectable at the 0.1 m grid",
+  "c": "per-frame YES rate on NO frames with a same-colour distractor of another class visible",
+  "gamma": "event recall at ds = 0.1 m under the decision rule (empirical finite-sample ceiling, not a theoretical bound)"
+ },
+ "calibration_method": {
+  "shrinkage_pseudo_counts": {
+   "c": 20.0,
+   "r": 20.0,
+   "gamma": 2.0
+  },
+  "prior_centre": "warehouse values",
+  "bound": "one-sided 90 % Beta quantile",
+  "design_effect": "c: frames per distractor-exposure episode; r: frames per detectable event; gamma: events",
+  "updates": {
+   "c": "cloglog(FAR) += log(c_s / c_wh)",
+   "gamma": "recall *= gamma_s / gamma_wh",
+   "r": "logit(recall) += logit(r_s) - logit(r_wh) (before the gamma scaling)"
+  },
+  "lookup": "B6: empirical recall / FAR of the history missions per VLM x rule x query x window x interference x ds x mission type (window pooled if absent); B6c: Jeffreys one-sided 90 % bounds"
+ },
+ "variants": {
+  "primary": "B4c",
+  "low_cost": "B1",
+  "controls": [
+   "B0",
+   "B6"
+  ],
+  "also_reported": [
+   "B1c",
+   "B4",
+   "B6c"
+  ]
+ },
+ "qos": {
+  "primary": [
+   0.9,
+   0.1
+  ],
+  "sensitivity": [
+   [
+    0.9,
+    0.2
+   ],
+   [
+    0.8,
+    0.2
+   ]
+  ],
+  "rule": "recall_lo >= R_min and FAR_hi <= F_max for every candidate ds; full discrete feasible set kept; empty set = infeasible"
+ },
+ "decision_rules": [
+  "R1_any",
+  "R2_consec2",
+  "R3_2of3"
+ ],
+ "ds_candidates": [
+  0.1,
+  0.2,
+  0.3,
+  0.4,
+  0.5,
+  0.8,
+  1.0,
+  1.5,
+  2.0,
+  3.0
+ ],
+ "warehouse_reference": {
+  "qwen25vl3b|A": {
+   "c": 0.04517920242301868,
+   "r": 0.8435655253837072,
+   "c_k": 89.0,
+   "c_n": 1980.0,
+   "r_k": 2143.0,
+   "r_n": 2540.0,
+   "g|R1_any": 0.9891304347826086,
+   "g|R2_consec2": 0.967391304347826,
+   "g|R3_2of3": 0.967391304347826
+  },
+  "qwen25vl3b|B": {
+   "c": 0.04010386612810156,
+   "r": 0.5954027664768105,
+   "c_k": 69.0,
+   "c_n": 1732.0,
+   "r_k": 1463.0,
+   "r_n": 2457.0,
+   "g|R1_any": 0.9239130434782609,
+   "g|R2_consec2": 0.8478260869565217,
+   "g|R3_2of3": 0.8478260869565217
+  },
+  "qwen3vl4b|A": {
+   "c": 0.048712771327612314,
+   "r": 0.9267291910902696,
+   "c_k": 96.0,
+   "c_n": 1980.0,
+   "r_k": 2371.0,
+   "r_n": 2558.0,
+   "g|R1_any": 1.0,
+   "g|R2_consec2": 1.0,
+   "g|R3_2of3": 1.0
+  },
+  "qwen3vl4b|B": {
+   "c": 0.07934218118869013,
+   "r": 0.9114924797531816,
+   "c_k": 137.0,
+   "c_n": 1732.0,
+   "r_k": 2363.0,
+   "r_n": 2592.0,
+   "g|R1_any": 1.0,
+   "g|R2_consec2": 1.0,
+   "g|R3_2of3": 1.0
+  }
+ },
+ "scene_calibration_from_history": {
+  "warehouse": {
+   "qwen25vl3b|A": {
+    "c": 0.044951792024230185,
+    "c_hi": 0.08288858906893705,
+    "r": 0.8436997306670602,
+    "r_lo": 0.793845956344141,
+    "c_k": 89.0,
+    "c_n": 1980.0,
+    "c_epi": 53.0,
+    "r_k": 2143.0,
+    "r_n": 2540.0,
+    "g|R1_any": 0.9891304347826088,
+    "glo|R1_any": 0.9751476428400268,
+    "g_n|R1_any": 92.0,
+    "g|R2_consec2": 0.9673913043478262,
+    "glo|R2_consec2": 0.9428381390335,
+    "g_n|R2_consec2": 92.0,
+    "g|R3_2of3": 0.9673913043478262,
+    "glo|R3_2of3": 0.9428381390335,
+    "g_n|R3_2of3": 92.0
+   },
+   "qwen25vl3b|B": {
+    "c": 0.03984136833479568,
+    "c_hi": 0.0781697236556245,
+    "r": 0.5954412819255294,
+    "r_lo": 0.5271551312713912,
+    "c_k": 69.0,
+    "c_n": 1732.0,
+    "c_epi": 46.0,
+    "r_k": 1463.0,
+    "r_n": 2457.0,
+    "g|R1_any": 0.9239130434782609,
+    "glo|R1_any": 0.8875396664942559,
+    "g_n|R1_any": 92.0,
+    "g|R2_consec2": 0.8478260869565217,
+    "glo|R2_consec2": 0.7991048166982497,
+    "g_n|R2_consec2": 92.0,
+    "g|R3_2of3": 0.8478260869565217,
+    "glo|R3_2of3": 0.7991048166982497,
+    "g_n|R3_2of3": 92.0
+   },
+   "qwen3vl4b|A": {
+    "c": 0.048487127713276124,
+    "c_hi": 0.08782147704731166,
+    "r": 0.9268947183172248,
+    "r_lo": 0.8909127164439573,
+    "c_k": 96.0,
+    "c_n": 1980.0,
+    "c_epi": 53.0,
+    "r_k": 2371.0,
+    "r_n": 2558.0,
+    "g|R1_any": 0.9999999787234043,
+    "glo|R1_any": 1.0,
+    "g_n|R1_any": 92.0,
+    "g|R2_consec2": 0.9999999787234043,
+    "glo|R2_consec2": 1.0,
+    "g_n|R2_consec2": 92.0,
+    "g|R3_2of3": 0.9999999787234043,
+    "glo|R3_2of3": 1.0,
+    "g_n|R3_2of3": 92.0
+   },
+   "qwen3vl4b|B": {
+    "c": 0.07910207969393482,
+    "c_hi": 0.1320204425432205,
+    "r": 0.9116500189873903,
+    "r_lo": 0.8725266645270491,
+    "c_k": 137.0,
+    "c_n": 1732.0,
+    "c_epi": 46.0,
+    "r_k": 2363.0,
+    "r_n": 2592.0,
+    "g|R1_any": 0.9999999787234043,
+    "glo|R1_any": 1.0,
+    "g_n|R1_any": 92.0,
+    "g|R2_consec2": 0.9999999787234043,
+    "glo|R2_consec2": 1.0,
+    "g_n|R2_consec2": 92.0,
+    "g|R3_2of3": 0.9999999787234043,
+    "glo|R3_2of3": 1.0,
+    "g_n|R3_2of3": 92.0
+   }
+  },
+  "office": {
+   "qwen25vl3b|A": {
+    "c": 0.13996565700514724,
+    "c_hi": 0.24688461300624018,
+    "r": 0.6284668282275938,
+    "r_lo": 0.502623627915661,
+    "c_k": 66.0,
+    "c_n": 458.0,
+    "c_epi": 18.0,
+    "r_k": 413.0,
+    "r_n": 664.0,
+    "g|R1_any": 0.9991638795986623,
+    "glo|R1_any": 0.9998231313220917,
+    "g_n|R1_any": 24.0,
+    "g|R2_consec2": 0.8821070234113713,
+    "glo|R2_consec2": 0.7975913407044782,
+    "g_n|R2_consec2": 24.0,
+    "g|R3_2of3": 0.9205685618729097,
+    "glo|R3_2of3": 0.8495793808160874,
+    "g_n|R3_2of3": 24.0
+   },
+   "qwen25vl3b|B": {
+    "c": 0.2149228655319393,
+    "c_hi": 0.36183670882388325,
+    "r": 0.5771334171659639,
+    "r_lo": 0.4437372052235505,
+    "c_k": 77.0,
+    "c_n": 342.0,
+    "c_epi": 13.0,
+    "r_k": 369.0,
+    "r_n": 640.0,
+    "g|R1_any": 0.9172240802675586,
+    "glo|R1_any": 0.8448789810159011,
+    "g_n|R1_any": 24.0,
+    "g|R2_consec2": 0.9113712374581939,
+    "glo|R2_consec2": 0.8367491420344129,
+    "g_n|R2_consec2": 24.0,
+    "g|R3_2of3": 0.9113712374581939,
+    "glo|R3_2of3": 0.8367491420344129,
+    "g_n|R3_2of3": 24.0
+   },
+   "qwen3vl4b|A": {
+    "c": 0.29074112013923065,
+    "c_hi": 0.4280190272957914,
+    "r": 0.9072143038330489,
+    "r_lo": 0.8291015216698562,
+    "c_k": 138.0,
+    "c_n": 458.0,
+    "c_epi": 18.0,
+    "r_k": 602.0,
+    "r_n": 664.0,
+    "g|R1_any": 0.9999999230769231,
+    "glo|R1_any": 1.0,
+    "g_n|R1_any": 24.0,
+    "g|R2_consec2": 0.9999999230769231,
+    "glo|R2_consec2": 1.0,
+    "g_n|R2_consec2": 24.0,
+    "g|R3_2of3": 0.9999999230769231,
+    "glo|R3_2of3": 1.0,
+    "g_n|R3_2of3": 24.0
+   },
+   "qwen3vl4b|B": {
+    "c": 0.08449404315959613,
+    "c_hi": 0.1841093428770415,
+    "r": 0.888581446411266,
+    "r_lo": 0.8039224168203204,
+    "c_k": 29.0,
+    "c_n": 342.0,
+    "c_epi": 13.0,
+    "r_k": 602.0,
+    "r_n": 678.0,
+    "g|R1_any": 0.9999999230769231,
+    "glo|R1_any": 1.0,
+    "g_n|R1_any": 24.0,
+    "g|R2_consec2": 0.9999999230769231,
+    "glo|R2_consec2": 1.0,
+    "g_n|R2_consec2": 24.0,
+    "g|R3_2of3": 0.9999999230769231,
+    "glo|R3_2of3": 1.0,
+    "g_n|R3_2of3": 24.0
+   }
+  },
+  "simple_room": {
+   "qwen25vl3b|A": {
+    "c": 0.11064533356744143,
+    "c_hi": 0.21361156454587993,
+    "r": 0.7134678027339583,
+    "r_lo": 0.5649661761329217,
+    "c_k": 22.0,
+    "c_n": 187.0,
+    "c_epi": 15.0,
+    "r_k": 220.0,
+    "r_n": 312.0,
+    "g|R1_any": 0.9432367149758455,
+    "glo|R1_any": 0.8713175688228167,
+    "g_n|R1_any": 16.0,
+    "g|R2_consec2": 0.9408212560386473,
+    "glo|R2_consec2": 0.8673375633509244,
+    "g_n|R2_consec2": 16.0,
+    "g|R3_2of3": 0.9408212560386473,
+    "glo|R3_2of3": 0.8673375633509244,
+    "g_n|R3_2of3": 16.0
+   },
+   "qwen25vl3b|B": {
+    "c": 0.08021359046985803,
+    "c_hi": 0.18741019924023547,
+    "r": 0.7387973019186095,
+    "r_lo": 0.577760507106144,
+    "c_k": 15.0,
+    "c_n": 177.0,
+    "c_epi": 10.0,
+    "r_k": 192.0,
+    "r_n": 256.0,
+    "g|R1_any": 0.7693236714975845,
+    "glo|R1_any": 0.6381037047344826,
+    "g_n|R1_any": 16.0,
+    "g|R2_consec2": 0.7608695652173912,
+    "glo|R2_consec2": 0.6281557178210402,
+    "g_n|R2_consec2": 16.0,
+    "g|R3_2of3": 0.7608695652173912,
+    "glo|R3_2of3": 0.6281557178210402,
+    "g_n|R3_2of3": 16.0
+   },
+   "qwen3vl4b|A": {
+    "c": 0.09649398756788526,
+    "c_hi": 0.1933275306019381,
+    "r": 0.8377430569592108,
+    "r_lo": 0.7184216795284266,
+    "c_k": 19.0,
+    "c_n": 187.0,
+    "c_epi": 15.0,
+    "r_k": 273.0,
+    "r_n": 328.0,
+    "g|R1_any": 0.999999888888889,
+    "glo|R1_any": 1.0,
+    "g_n|R1_any": 16.0,
+    "g|R2_consec2": 0.999999888888889,
+    "glo|R2_consec2": 1.0,
+    "g_n|R2_consec2": 16.0,
+    "g|R3_2of3": 0.999999888888889,
+    "glo|R3_2of3": 1.0,
+    "g_n|R3_2of3": 16.0
+   },
+   "qwen3vl4b|B": {
+    "c": 0.12480631281103453,
+    "c_hi": 0.25704890441986783,
+    "r": 0.9154257090768853,
+    "r_lo": 0.8252969719831577,
+    "c_k": 23.0,
+    "c_n": 177.0,
+    "c_epi": 10.0,
+    "r_k": 304.0,
+    "r_n": 332.0,
+    "g|R1_any": 0.999999888888889,
+    "glo|R1_any": 1.0,
+    "g_n|R1_any": 16.0,
+    "g|R2_consec2": 0.999999888888889,
+    "glo|R2_consec2": 1.0,
+    "g_n|R2_consec2": 16.0,
+    "g|R3_2of3": 0.999999888888889,
+    "glo|R3_2of3": 1.0,
+    "g_n|R3_2of3": 16.0
+   }
+  }
+ },
+ "history_phases": {
+  "warehouse": [
+   "seqmain"
+  ],
+  "office": [
+   "seqoffice"
+  ],
+  "simple_room": [
+   "seqroom"
+  ]
+ },
+ "validation": {
+  "new_phases": [
+   "seqoffice2",
+   "seqroom2"
+  ],
+  "note": "seqoffice2 / seqroom2: new seeds and prefixes, never used; calibration = all earlier layouts of the scene; test only"
+ },
+ "mode_b": {
+  "module": "exps/obs13_modeb.py",
+  "md5": "e8786685e68082069447d8da0b84c851",
+  "variants": {
+   "primary": {
+    "sig_s": 0.5,
+    "sig_lat": 0.2,
+    "sig_d": 0.5,
+    "p_miss": 0.0
+   },
+   "exact": {
+    "sig_s": 0.0,
+    "sig_lat": 0.0,
+    "sig_d": 0.0,
+    "p_miss": 0.0
+   },
+   "noisy": {
+    "sig_s": 1.0,
+    "sig_lat": 0.3,
+    "sig_d": 1.0,
+    "p_miss": 0.25
+   }
+  },
+  "primary": "primary",
+  "K_pts": 9,
+  "vis_frac_min": 0.3,
+  "p_min": 4.0,
+  "merge_gap": 0.3,
+  "secondary_W_bias_correction": {
+   "value": 0.7133333333333334,
+   "estimated_on": "warehouse seqmain (primary variant) only",
+   "applied": "W_est - value"
+  }
+ },
+ "guarantee": "Empirical conservative bounds; no strict statistical QoS guarantee is claimed."
+}

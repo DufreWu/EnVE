@@ -10,6 +10,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from methods.loco import DaroMotor
+
 
 @dataclass
 class DiffDrive:
@@ -21,7 +23,7 @@ class DiffDrive:
     t_act: float = 0.05         # [s]
     margin: float = 0.5         # [m]
     radius: float = 0.25        # [m]
-    mech: tuple = (0.10893, 1.14005, 1.1625)
+    mech: tuple = (0.10893, 1.14005, 1.1625)   # c3, c1, c0 of the DARO motor model (methods/loco.py)
     model: str = "diff_drive"
 
     @classmethod
@@ -32,10 +34,9 @@ class DiffDrive:
     def a(self):
         return self.a_max
 
-    def p_mech(self, v):
-        c3, c1, c0 = self.mech
-        v = abs(v)
-        return c3 * v ** 3 + c1 * v + c0
+    def p_mech(self, v, acc=0.0):
+        """Drive power [W]: the DARO motor model (methods/loco.py) with these polynomial coefficients."""
+        return float(DaroMotor.from_mech(self.mech).p(abs(v), acc))
 
     def stop_dist(self, v):
         return v * self.t_act + v ** 2 / (2 * self.a_max) + self.margin

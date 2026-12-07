@@ -10,13 +10,14 @@
 % numbers generated from the measurements (exps/motivation_figs.py, exps/eval_baselines.py)
 \input{generated/motivation_numbers}
 \input{generated/baseline_numbers}
+\input{generated/tasks_numbers}
 
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \newcommand{\Lq}{L_{q}}
 \newcommand{\nact}{n_{\mathrm{act}}}
 
 \begin{document}
-\title{Speed- and Input-Aware DVFS for On-Robot Vision-Language Models}
+\title{EnVE: Environment-Aware Computing and Motion Co-Optimization for Energy-Efficient VLM-Enabled Mobile Robots}
 \author{\todo{authors}}
 \maketitle
 
@@ -211,6 +212,6 @@ The gap between Oracle and the one-dimensional policies is the headroom for an i
 speed-aware controller. It is large when the VLM runs continuously, and smaller in the event-triggered
 mode, where idle power dominates the average.
 
-\todo{Our method: predict $\Lq(f;x,\nact)$ from the input and solve \cref{eq:obj} online; compare with Oracle.}
+\input{sections/tasks}
 
 \end{document}

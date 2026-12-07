@@ -1,0 +1,163 @@
+% EnVE across three tasks: formulation (methods/tasks.py, methods/task_policies.py), closed-loop evaluation
+% (env_hil/task_sim.py, exps/eval_tasks.py). Numbers in the results paragraph come from results/tasks_summary.csv.
+
+% =====================================================================================================
+\section{EnVE: Environment-Aware Computing and Motion Co-Optimization}
+\label{sec:enve}
+
+\paragraph{Inference cycle}
+A VLM-enabled robot runs one request at a time. A request triggered at $t_0$ answers after the latency
+$L(f, w)$, which depends on the GPU clock $f$ and on the workload $w = (x, N_{\mathrm{out}})$, i.e.\ the input
+$x$ (image size, number of frames, prompt tokens) and the number of output tokens until the answer is usable. The
+next request is triggered $T_c \ge L$ after the previous one ($T_c = L$: back-to-back, the usual practice). The answer
+of $t_0$ is used until the next one arrives at $t_0 + T_c + L$, so the robot acts on information up to
+\begin{equation}
+  A = T_c + L(f, w)
+\end{equation}
+old. Every task turns its environment $e$ and the motion decision $m$ into a \emph{staleness budget}
+$\tau(e, m)$: the task stays valid while $A \le \tau(e, m)$.
+
+\paragraph{Objective}
+Per cycle, EnVE chooses the request clock $f$, the clock $f_{\mathrm{idle}}$ for the idle gap, the motion $m$ and
+$T_c$, and minimises the energy per unit of task progress:
+\begin{align}
+  \min_{f, f_{\mathrm{idle}}, m, T_c}\; J &= \frac{E_{\mathrm{req}}(f, w) + P_{\mathrm{idle}}(f_{\mathrm{idle}})\,(T_c - L)
+     + P_{\mathrm{mot}}(e, m)\, T_c}{\rho(e, m)\, T_c} \label{eq:enve-obj}\\
+  \text{s.t.}\;& L(f, w) + T_c \le \tau(e, m),\quad T_c \ge L(f, w), \nonumber
+\end{align}
+where $\rho$ is the progress per second (metres of route or of the followed target's path) and
+$w = w(e, m)$ is the workload the environment and motion require. $J$ decreases in $T_c$, so the best trigger
+takes all the slack, $T_c^\star = \tau(e,m) - L$, and the cycle is feasible iff $2L \le \tau$.
+
+\paragraph{Stop-and-look}
+When the robot may stand still (T1, T2), a second operating mode drives the whole budget distance
+$D' = v\,\tau(e, v)$, stops, queries and waits for the answer:
+\begin{equation}
+  J_{\mathrm{sl}} = \frac{E_{\mathrm{req}} + \bigl(P_{\mathrm{idle}}(f_{\mathrm{idle}}) + P_{\mathrm{mot}}(v)\bigr) D'/v
+  + P_{\mathrm{mech}}(0, 0)\, L + k_a v^2}{D'} ,
+\end{equation}
+with the motors' standstill power $P_{\mathrm{mech}}(0, 0)$ (defined below) and the acceleration-term energy of braking and
+re-accelerating, $2 \cdot k_a v^2/2$. It uses the whole budget per request (smooth motion only $D' - vL$) and its speed is not capped by
+the latency. A trigger between the two modes has a linear-fractional cost in the trigger point, so one of them is
+optimal, and EnVE enumerates both.
+
+\paragraph{Two-level DVFS}
+On the Orin NX, $E_{\mathrm{req}}$ falls monotonically with the GPU clock for every model and input we measured
+(race-to-idle), while $P_{\mathrm{idle}}$ rises with it. The useful clock pair is therefore a fast request and a slow
+idle gap; EnVE still enumerates both clocks, since the result is platform-dependent.
+
+\paragraph{Solver and predictor}
+For each candidate motion $m$ and clock $f$, EnVE predicts $L$ and $E_{\mathrm{req}}$ with per-clock regressions
+on the visual and text tokens (fitted offline, with a calibrated latency guard), and evaluates
+\cref{eq:enve-obj} in both modes; the enumeration over $|\mathcal{F}|\times|\mathcal{M}|\times 2$ candidates is exact
+and takes well under a millisecond. To absorb the error of the environment estimate, the budget is planned with its
+5\,\% quantile, $\tau\,e^{-1.645\sigma_e}$.
+
+% -----------------------------------------------------------------------------------------------------
+\subsection{Task Models}
+\label{sec:task-models}
+\paragraph{T1: Vision-language navigation}
+The VLM turns an instruction and recent frames into local waypoints. The environment sets the effective
+trajectory distance $D_{\mathrm{traj}}$ (long in corridors, short in clutter) and how many frames a query needs.
+The plan must still be valid when the next one arrives, including the stopping distance
+$d_{\mathrm{stop}}(v) = v t_{\mathrm{act}} + v^2/(2a) + d_{\mathrm{m}}$:
+\begin{equation}
+  \tau_1(e, v) = \frac{D_{\mathrm{traj}}(e) - d_{\mathrm{stop}}(v)}{v},\qquad \rho = v .
+\end{equation}
+\paragraph{T2: Semantic inspection}
+Along a preset route the VLM judges the $k$ items in view (equipment state, floor hazards). Its output grows
+with the semantic load, $N_{\mathrm{out}} = n_0 + n_{\mathrm{item}} k$, and gauges need high resolution. An item seen at the
+visibility range $R_{\mathrm{vis}}$ must be judged before the robot passes the closest point $R_{\min}$ at which it can still stop to inspect:
+\begin{equation}
+  \tau_2(e, v) = \frac{R_{\mathrm{vis}}(e) - R_{\min} - d_{\mathrm{stop}}(v)}{v},\qquad \rho = v ,
+\end{equation}
+and an anomaly triggers a stationary detailed query, run at $\arg\min_f E_{\mathrm{req}}(f) + P_{\mathrm{mech}}(0,0)\, L(f)$.
+\paragraph{T3: Dynamic object following}
+A 2--4\,B VLM answers in seconds, far slower than a walking person moves. The robot therefore steers with a
+camera-rate tracker, and the VLM re-identifies the described target among $k$ distractors before the tracker
+can drift to one of them. The motion decision is the following distance $d \ge d_{\mathrm{stop}}(u)$, where $u$ is the
+target's speed. The tracker's identity holding time shrinks with the number of distractors and with the pixels
+left on a farther target. The VLM needs the smallest image that gives the target $p_{\min} + p_{\mathrm{cand}}k$ pixels,
+which is larger for a farther target. The robot copies the target's speed fluctuations, low-passed by the headway
+$d/u$:
+\begin{align}
+  \tau_3(e, d) &= \frac{\tau_0}{1 + \beta k}\min\Bigl(1, \frac{h_t F_{\mathrm{cam}}}{d\,p_{\mathrm{ref}}}\Bigr),\quad \rho = u,\\
+  P_{\mathrm{mot}} &= P_{\mathrm{mech}}\Bigl(u, \frac{\sigma_a\sqrt{2/\pi}}{\sqrt{1 + d/(u T_{\mathrm{corr}})}}\Bigr) ,
+\end{align}
+where the second argument is the mean absolute acceleration and
+$P_{\mathrm{mech}}(v, a) = (c_0 + c_1 v + c_3 v^3 + k_a |a|\,v)(1 + \beta_m \Delta T_{\mathrm{ss}})$ is the motor model
+we use throughout: a steady-speed fit with an acceleration term and a steady-state winding-temperature factor
+($c_0 = 1.1625$~W, $c_1 = 1.14005$~W\,s/m, $c_3 = 0.10893$~W\,s$^3$/m$^3$, $k_a = 1.5$~W\,s$^2$/m$^2$,
+$\beta_m = 0.0025$~K$^{-1}$; not calibrated on the target robot).
+% TODO(user): cite the source of the DARO motor model coefficients.
+A farther target is thus cheaper to drive behind but more expensive to see.
+
+% -----------------------------------------------------------------------------------------------------
+\subsection{Closed-Loop Evaluation}
+\label{sec:task-eval}
+\paragraph{Simulator}
+Robot and target kinematics are stepped at 20\,Hz (acceleration limit 2\,m/s$^2$; acceleration work counted
+without regeneration). The board runs one request at a time, with latency and energy drawn from the measured
+repetitions of the chosen clock and input on the Jetson, and idles at $P_{\mathrm{idle}}$ of the idle clock. Environments
+change along 150\,m routes (T1: corridor, room, junction, clutter; T2: empty, bay, dense, dim) or over 300\,s runs
+(T3: person, cart, robot target; 0--3 distractors). The true budget-defining quantity differs from the policy's
+estimate by a log-normal factor ($\sigma_e = 0.15$). Task failures are counted rather than prevented:
+\begin{itemize}
+  \item T1: stops when a plan runs out;
+  \item T2: waits at unjudged items, and misses (hazards passed unjudged);
+  \item T3: identity losses, each followed by a recovery query and catch-up.
+\end{itemize}
+\paragraph{Policies}
+Gov-B2B (stock governors) and Max-B2B (918\,MHz) at nominal motion with back-to-back requests; Max-Motion
+(918\,MHz, optimised motion and trigger); DVFS-B2B (nominal motion, latency-aware DVFS); Decoupled (motion
+first, then clock and trigger); and the EnVE ablations without trigger control (EnVE-B2B), with one clock
+(EnVE-1Clk), without stop-and-look (EnVE-NoStop), and planned for the worst-case environment (EnVE-Static).
+EnVE-Meas replaces the predictions with measured values.
+
+\begin{table*}[t]
+  \centering
+  \caption{Energy per metre [J/m] (saving vs Max-B2B) over 20 seeded episodes per task and VLM.}
+  \label{tab:tasks}
+  \scriptsize
+  \input{tables/tasks}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/tasks_energy.pdf}
+  \caption{Energy per metre of the main policies per task and VLM.}
+  \label{fig:tasks}
+\end{figure*}
+
+\paragraph{Results}
+Race-to-idle holds for all three VLMs: for each of the 36 inputs, $E_{\mathrm{req}}$ is lowest at 918\,MHz, and
+EnVE runs nearly every request at that clock. Its savings therefore come from the trigger, the motion, the
+stop-and-look mode and the idle down-clock, not from slowing the request.
+
+\emph{T1.} EnVE uses \SaveMaxVLNQwenTwoFive\,\%, \SaveMaxVLNQwenThree\,\% and \SaveMaxVLNSmol\,\% less energy per
+metre than Max-B2B (Qwen2.5-VL-3B, Qwen3-VL-4B, SmolVLM2-2.2B), and \SaveGovVLNSmol--\SaveGovVLNQwenTwoFive\,\%
+less than the stock governors. The missions take \TimeRatioVLNSmol--\TimeRatioVLNQwenThree$\times$ as long.
+Stop-and-look carries the gain in clutter, where the trajectory is short; without it (EnVE-NoStop), EnVE saves only
+0--9\,\%. In corridors, trigger and speed control alone cut the energy by about a third. In rooms, back-to-back
+requests at nominal speed are already near-optimal, and EnVE costs up to 7\,\% more.
+
+\emph{T2.} In inspection, EnVE does not save energy against Max-B2B (savings of \SaveMaxInspQwenTwoFive,
+\SaveMaxInspQwenThree\ and \SaveMaxInspSmol\,\%, i.e.\ EnVE uses more energy). Max-B2B reaches its lower energy by not ensuring that every item is judged: with the Qwen models it
+passes \MissMaxInspQwenTwoFive\ hazards per route unjudged, against \MissInspQwenTwoFive\ for EnVE. With the Qwen models, EnVE uses
+5--15\,\% less energy than Max-B2B in the zones with items. In the empty zone, its conservative
+coverage margin costs up to a third more. SmolVLM2's short latency makes smooth motion feasible, so stop-and-look is not
+chosen and EnVE coincides with EnVE-NoStop. Here the governors' miss rate is already low, and the latency-aware
+DVFS-B2B is the cheapest policy.
+
+\emph{T3.} In following, EnVE saves \SaveMaxFollowQwenTwoFive\,\%, \SaveMaxFollowQwenThree\,\% and
+\SaveMaxFollowSmol\,\% against Max-B2B by spacing the identity checks to the tracker's holding time. Without
+distractors, this halves the queries and saves 35--40\,\%. With three distractors and a Qwen model, no policy keeps the identity;
+with SmolVLM2, EnVE loses the target about twice per run, as Max-Motion does, while Max-B2B loses it only behind
+the robot target.
+With the Qwen models, EnVE also loses the target less often (\LossFollowQwenTwoFive\ vs \LossMaxFollowQwenTwoFive\
+per run for Qwen2.5-VL-3B). With SmolVLM2, whose fast answers make back-to-back checking cheap, the sparser checks
+raise the losses from \LossMaxFollowSmol\ to \LossFollowSmol\ per run.
+
+\emph{Predictor.} On unseen workloads, the latency error is 1--3\,\% (MAPE) and the energy error is 1--4\,\%. EnVE
+stays within 2\,\% of EnVE-Meas everywhere. For Qwen2.5-VL-3B in T1 and T3 it is even slightly cheaper, since in
+closed loop the latencies and environments are random.

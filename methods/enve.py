@@ -1,13 +1,12 @@
 """EnVE: joint GPU-frequency / speed selection (methods.problem), plus the Oracle with measured values.
 
-Per event, for every GPU clock f in F_GPU (CPU clock fixed):
+Per event, for every GPU clock f in F_GPU (CPU clock fixed), with the gap power P_gap = P_idle(f_idle) of the
+idle clock (lowest-power clock; idle_clock=False: the request clock):
     L_q(f, w), E_req(f, w)   predicted (EnVE) or measured (Oracle) latency quantile / request energy
-    v(f)                     = clip(v°(P_idle(f)), v_min, min(v_max, v_cap(L_q(f, w))))     (exact, J convex)
-    J(f)                     = J(f, v(f))
-and the clock with the lowest J is chosen.
-
-If no clock can answer in time even at v_min, the stop is unavoidable and (f, v) minimising J with the
-wait is taken.
+    v(f)                     = clip(v°(P_gap), v_min, min(v_max, v_cap(L_q(f, w)), D / L_q))   best no-stop speed
+    J(f)                     = min( J(f, v(f)),  min over a speed grid of J with the planned stop )
+and the (clock, speed) with the lowest J is chosen: a planned stop at the boundary wins when it is cheaper than
+crawling the whole segment (energy first; methods.problem).
 
 EnVE's predictor (Predictor) is profiled offline per (f, n_act): small regression models of the
 workload for L_q and E_req with a calibrated latency guard; with loo, the event's own workload is left out
@@ -58,9 +57,19 @@ class Profile:
         return (0, 0) if gpu == 0 else (self.cpu, gpu)
 
 
-def _X(n_vis, n_txt):
+def n_img_of(inp):
+    """Number of input images of a workload key '<W>x<H> x<n> t<T>'."""
+    return int(str(inp).split(" x")[1].split(" ")[0])
+
+
+def _X(n_vis, n_txt, n_img=None):
+    """Features: 1, N_vis, N_txt, N_vis^2 (token-based); with n_img also the number of images (frame-aware:
+    each image adds a fixed encoder / pre-processing cost that the token count does not carry)."""
     v, t = np.atleast_1d(n_vis).astype(float) / 1000, np.atleast_1d(n_txt).astype(float) / 1000
-    return np.column_stack([np.ones_like(v), v, t, v ** 2])
+    cols = [np.ones_like(v), v, t, v ** 2]
+    if n_img is not None:
+        cols.append(np.atleast_1d(n_img).astype(float))
+    return np.column_stack(cols)
 
 
 def _fit(X, y):
@@ -74,11 +83,14 @@ class Predictor:
         L_q(f, w), E_req(f, w) = c0 + c1 N_vis + c2 N_txt + c3 N_vis^2
     (prefill is linear in the prompt tokens plus a quadratic attention term over the image tokens; decode
     adds a constant per n_act). calibrate: per clock, the latency guard g_f = q-quantile of the relative
-    under-prediction in leave-one-out over the fitting workloads; predictions are L_q (1 + g_f)."""
+    under-prediction in leave-one-out over the fitting workloads; predictions are L_q (1 + g_f).
+    frames: frame-aware model (+ c4 n_img). q = 1: conservative guard (largest leave-one-out under-prediction;
+    an empirical margin, not a deadline guarantee)."""
 
-    def __init__(self, prof, exclude=(), calibrate=True, q=0.95):
+    def __init__(self, prof, exclude=(), calibrate=True, q=0.95, frames=False):
         ins = prof.inputs.drop(index=[k for k in exclude if k in prof.inputs.index])
-        X = _X(ins.n_vis.values, ins.n_txt.values)
+        self.frames = frames
+        X = _X(ins.n_vis.values, ins.n_txt.values, [n_img_of(k) for k in ins.index] if frames else None)
         self.coef, self.guard = {}, {}
         for f in prof.gpus:
             under = []
@@ -92,62 +104,71 @@ class Predictor:
                         under.append(max(0.0, yL[i] / (X[i] @ _fit(X[m], yL[m])) - 1))
             self.guard[f] = float(np.quantile(under, q)) if under else 0.0
 
-    def __call__(self, f, n_vis, n_txt, n, guard=True):
+    def __call__(self, f, n_vis, n_txt, n, guard=True, n_img=1):
         """(L_q, E_req) predicted for n output tokens; n between / beyond the profiled counts: the per-count
-        predictions interpolated / extrapolated linearly in n (utils.vlm_data.at_tokens)."""
-        x = _X(n_vis, n_txt)[0]
+        predictions interpolated / extrapolated linearly in n (utils.vlm_data.at_tokens). n_img: frame-aware only."""
+        x = _X(n_vis, n_txt, n_img if self.frames else None)[0]
         ns = sorted(m for (g, m) in self.coef if g == f)
         L = at_tokens(n, [float(x @ self.coef[(f, m)][0]) for m in ns], ns)
         E = at_tokens(n, [float(x @ self.coef[(f, m)][1]) for m in ns], ns)
         return float(L) * (1 + (self.guard[f] if guard else 0.0)), float(E)
 
 
-def solve(ev, gpus, LE, p_idle, robot: Robot, v_grid=None):
-    """Exact joint solution given latency / energy per clock: LE(f) -> (L, E). Returns (f, v, J, feasible).
-    If no clock meets the deadline at v_min, the stop is unavoidable: minimise J including the wait."""
+def idle_clock(gpus, p_idle):
+    """Lowest-power GPU clock for the gaps between requests."""
+    return min(gpus, key=lambda g: p_idle[g])
+
+
+def solve(ev, gpus, LE, p_idle, robot: Robot, v_grid=None, f_idle=None):
+    """Exact joint solution given latency / energy per clock: LE(f) -> (L, E). Returns (f, v, J, no_stop).
+    f_idle: clock of the gaps between requests (None: each request clock idles at itself). Per clock the best
+    no-stop speed (closed form, J unimodal) and every speed of the grid (5 cm/s; with a planned stop where the
+    answer is late or the request outlasts the segment) are costed; the lowest J wins."""
+    vhi = min(robot.v_max, ev.v_max)
+    vs = np.arange(min(robot.v_min, vhi), vhi + 1e-9, 0.05) if v_grid is None else v_grid
     best = None
     for f in gpus:
         L, E = LE(f)
-        v, ok = robot.best_v(L, p_idle[f], ev.D_safe, ev.v_max)
+        pg = p_idle[f if f_idle is None else f_idle]
+        cands = [float(v) for v in vs]
+        v0, ok = robot.best_v(L, pg, ev.D_safe, ev.v_max, ev.D)
         if ok:
-            J = robot.J(L, E, p_idle[f], v, ev)
-            if best is None or J < best[2]:
-                best = (f, v, J, True)
-    if best is not None:
-        return best
-    vhi = min(robot.v_max, ev.v_max)
-    vs = np.arange(min(robot.v_min, vhi), vhi + 1e-9, 0.05) if v_grid is None else v_grid
-    for f in gpus:
-        L, E = LE(f)
-        for v in vs:
-            J = robot.J(L, E, p_idle[f], float(v), ev)
-            if best is None or J < best[2]:
-                best = (f, float(v), J, False)
+            cands.append(v0)
+        for v in cands:
+            s = robot.segment(L, E, pg, v, ev)
+            if best is None or s["J"] < best[2] - 1e-12:
+                best = (f, v, s["J"], not s["stop"])
     return best
 
 
 class EnVE:
     name = "EnVE"
 
-    def __init__(self, prof, robot, loo=True, l_margin=0.0):
+    def __init__(self, prof, robot, loo=True, l_margin=0.0, two_clock=True, frames=False, guard_q=0.95):
         """loo: predict each workload with models fitted without it. l_margin: extra relative latency
-        guard on top of the calibrated one."""
+        guard on top of the calibrated one. two_clock: idle at the lowest-power clock between requests.
+        frames: frame-aware latency / energy model; guard_q: quantile of the leave-one-out under-prediction used
+        as the latency guard (1.0 = conservative: the largest one)."""
         self.prof, self.robot, self.loo, self.l_margin = prof, robot, loo, l_margin
-        self._pred = {} if loo else {None: Predictor(prof)}
+        self.frames, self.guard_q = frames, guard_q
+        self.idle_gpu = idle_clock(prof.gpus, prof.p_idle) if two_clock else None
+        self._pred = {} if loo else {None: Predictor(prof, q=guard_q, frames=frames)}
 
     def predictor(self, inp):
         k = inp if self.loo else None
         if k not in self._pred:
-            self._pred[k] = Predictor(self.prof, exclude=(inp,))
+            self._pred[k] = Predictor(self.prof, exclude=(inp,), q=self.guard_q, frames=self.frames)
         return self._pred[k]
 
-    def decide(self, ev):
-        P = self.predictor(ev.inp)
+    def predict(self, ev, f):
+        """Planned (latency incl. guard and l_margin, request energy) of event ev at GPU clock f."""
+        L, E = self.predictor(ev.inp)(f, ev.n_vis, ev.n_txt, ev.n_act, n_img=n_img_of(ev.inp))
+        return L * (1 + self.l_margin), E
 
+    def decide(self, ev):
         def LE(f):
-            L, E = P(f, ev.n_vis, ev.n_txt, ev.n_act)
-            return L * (1 + self.l_margin), E
-        f, v, _, _ = solve(ev, self.prof.gpus, LE, self.prof.p_idle, self.robot)
+            return self.predict(ev, f)
+        f, v, _, _ = solve(ev, self.prof.gpus, LE, self.prof.p_idle, self.robot, f_idle=self.idle_gpu)
         return self.prof.point(f), v
 
 
@@ -155,11 +176,12 @@ class Oracle:
     """Same exact solver on the measured p-quantile latency and median energy of the event's workload."""
     name = "Oracle"
 
-    def __init__(self, prof, robot):
+    def __init__(self, prof, robot, two_clock=True):
         self.prof, self.robot = prof, robot
+        self.idle_gpu = idle_clock(prof.gpus, prof.p_idle) if two_clock else None
 
     def decide(self, ev):
         p = self.prof
         f, v, _, _ = solve(ev, p.gpus, lambda f: (p.L(f, ev.inp, ev.n_act), p.E(f, ev.inp, ev.n_act)), p.p_idle,
-                           self.robot)
+                           self.robot, f_idle=self.idle_gpu)
         return p.point(f), v

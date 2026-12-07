@@ -1,0 +1,21 @@
+# Semantic-QoS settings of the waypoint study (exps/eval_waypoint_qos.py; routes and sites: waypoint_sites.yaml,
+# unchanged). All values are assumptions of this sensitivity study unless noted.
+#
+# Observability per junction and candidate width W (h = sign text cap height [m], camera of waypoint_sites.yaml):
+#   D_geo(W)  = h W / (2 tan(fov/2) px_geo)          geometric: the text is >= px_geo pixels high
+#   D_qos(W)  = h W / (2 tan(fov/2) p_req(q_min))    semantic: the provisional accuracy model reaches q_min
+#   D_safe(W) = min(straight approach, dsafe_max, D_geo, D_qos); W is feasible iff D_safe(W) >= dsafe_min (the
+#               closest usable observation point; site value). Nothing is relaxed: an infeasible W stays infeasible.
+
+px_geo: 10                         # primary geometric threshold [px]
+px_geo_sensitivity: [10, 15, 20, 30]
+q_min: [0.70, 0.80, 0.90, 0.95]    # required per-decision semantic success probability
+models: [insp, vln]                # synthetic proxy families (methods/sign_accuracy.py); insp is primary
+variants: [nominal, conservative]  # conservative: one-sided 95 % Wilson lower bound per monotone block
+
+# Labels (text items) that must be read / told apart at a junction of each class: the k of the proxy.
+# Multi-frame classes get no accuracy benefit from their extra frames (no supporting measurement).
+labels:
+  office:    {easy: 1, medium: 2, hard: 2}
+  warehouse: {views2: 2, views4: 2, detail: 4}
+  hospital:  {easy: 1, rules: 2, busy: 4}

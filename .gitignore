@@ -10,8 +10,6 @@ paper/*.fdb_latexmk
 paper/*.synctex.gz
 paper/*.bbl
 paper/*.blg
-env_hil/scenes/_view/
-env_hil/scenes/routes/
 workloads/vlm_models/
 
 # models / weights (never commit)
@@ -21,3 +19,9 @@ workloads/
 *.pt
 *.bin
 *.h5
+
+# Phase 5 dataset images, source caches and review overlays (public datasets; re-created by exps/phase5_datasets.py)
+data/phase5/images/
+data/phase5/cache/
+data/phase5/review/
+data/phase5b/render/
